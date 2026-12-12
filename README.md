@@ -2,7 +2,7 @@
 
 Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Audiodeskription (AD).
 
-**Status:** T0/T1 – lokaler Piper-Pilot durchgeführt. Die installierte Owli-AD-Referenz `de_DE-thorsten-high` und drei gepinnte neue Stimmen liefen in 96/96 Synthesen erfolgreich; Browser-Playback und CSV-Export sind geprüft. Eine qualitative Projektleitungs-Hörprobe (n=1) ist dokumentiert, aber wegen eines inzwischen korrigierten Fehlers bei der ersten Blind-ID-Vergabe nicht als verblindete Auswertung zu behandeln. Numerische Hörbewertungen und Freigabe zur Audioveröffentlichung stehen aus. Ergebnisse: [T1-Lokalbericht](docs/experiments/T1_LOCAL.md). [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis unabhängigem Review und menschlicher Abnahme offen.
+**Status:** T2 CPU-Synthesereihen sind lokal abgeschlossen: 144/144 Core- und 90/90 separate Ausspracheversuche liefen erfolgreich. Die Browseroberfläche und der CSV-Export wurden technisch geprüft; menschliche Hörbewertungen und eine Freigabe zur Audioveröffentlichung stehen aus. Ergebnisse: [T2-Lokalbericht](docs/experiments/T2_LOCAL.md). Die T1-Baseline `de_DE-thorsten-high` und das historische Hörprobenprotokoll stehen im [T1-Lokalbericht](docs/experiments/T1_LOCAL.md). [Issue #3](https://github.com/Owli-AI/tts-test/issues/3) bleibt bis unabhängigem Review und menschlicher Abnahme offen.
 
 ## Einstieg
 - [AGENTS.md](AGENTS.md): Arbeitsregeln.
@@ -10,6 +10,7 @@ Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Aud
 - [T0 CI-Testnachweise](docs/experiments/T0_HOSTED_SMOKE.md): echte Integration und synthetische Tests.
 - [T1 lokale Testnachweise](docs/experiments/T1_LOCAL.md): Baseline, Lizenzen, Vollreihe und Reviewpaket.
 - [Piper-Setup und Smoke-Test](docs/PIPER_SETUP.md): isolierte Installation und drei öffentliche Modelle.
+- [T2-Plan](docs/T2_PLAN.md), [T2-Setup](docs/T2_SETUP.md) und [T2-Lokalergebnisse](docs/experiments/T2_LOCAL.md): Kokoro/Pocket, getrennte Ausspracheprobe, Modellrevisionen und offene Lizenzfragen.
 - [Lokaler Arbeitsauftrag](docs/LOCAL_HANDOFF.md): Installation und Versuchsablauf.
 - [Kandidaten und Lizenzregister](data/candidates.json): Quellen, Dataset-Abstammung und offene Rechtefragen.
 - [Korpus](data/corpus.json): 16 eigene AD-Texte; keine Filmmedien.
@@ -31,6 +32,6 @@ Der Run-Pfad muss neu sein und außerhalb des Checkouts liegen. Lokale Konfigura
 
 ## Roadmap
 
-T0 Protokoll und Labor; T1 Piper-Referenz und neue Stimmen; T2 Kokoro/Pocket TTS; T3 Qwen3-TTS, CosyVoice3 und optional VoxCPM2; T4 Filmkontext; T5 Auswertung. Weitere Engines erst nach Review des Piloten.
+T0 Protokoll und Labor; T1 Piper-Referenz und neue Stimmen; T2 Kokoro/Pocket CPU-Reihen durchgeführt; T3 Qwen3-TTS, CosyVoice3 und optional VoxCPM2; T4 Filmkontext; T5 menschliche Auswertung. Weitere Engines erst nach Review des Piloten.
 
 Die Projektcode-Lizenz ist noch nicht entschieden. Öffentliche Sichtbarkeit ist keine Lizenzfreigabe.

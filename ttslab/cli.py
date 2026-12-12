@@ -22,7 +22,8 @@ ID = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 LICENSE_STATES = {"unverified", "clear", "unclear", "restricted"}
 RATINGS = ("naturalness", "intelligibility", "pronunciation", "ad_style", "consistency")
 FIELDS = ("voice", "item", "take", "target_ms", "status", "reason", "audio", "duration_ms",
-          "overrun_ms", "elapsed_s", "rtf", "peak_rss_mb", "peak_vram_mb", "audio_sha256")
+          "overrun_ms", "elapsed_s", "rtf", "peak_rss_mb", "peak_vram_mb", "audio_sha256",
+          "sample_rate_hz", "channels", "sample_width_bits", "audio_encoding")
 
 
 def load(path):
@@ -52,13 +53,29 @@ def validate_corpus(corpus):
     if not items:
         raise ValueError("Empty corpus")
     ids = set()
+    paired = {}
     for item in items:
         name = validate_id(item["id"])
         if name in ids or not isinstance(item["text"], str) or not item["text"].strip():
             raise ValueError("Duplicate or empty corpus item")
         if type(item["target_ms"]) is not int or item["target_ms"] <= 0:
             raise ValueError("Invalid target_ms")
+        if "pair_id" in item:
+            pair_id = validate_id(item["pair_id"])
+            variant = item.get("category")
+            prompt = item.get("canonical_prompt")
+            if variant not in {"raw", "normalized"} or not isinstance(prompt, str) or not prompt.strip():
+                raise ValueError("Paired items require raw/normalized category and canonical_prompt")
+            paired.setdefault(pair_id, []).append((variant, prompt))
+        elif "canonical_prompt" in item and (
+                not isinstance(item["canonical_prompt"], str) or not item["canonical_prompt"].strip()):
+            raise ValueError("Invalid canonical_prompt")
         ids.add(name)
+    for pair_id, variants in paired.items():
+        if len(variants) != 2 or {variant for variant, _ in variants} != {"raw", "normalized"}:
+            raise ValueError(f"Pair {pair_id} must have exactly one raw and one normalized item")
+        if variants[0][1] != variants[1][1]:
+            raise ValueError(f"Pair {pair_id} items must share the same canonical_prompt")
     if not set(corpus["repeat_ids"]) <= ids:
         raise ValueError("Unknown repeat_id")
     if type(corpus["repeat_count"]) is not int or not 1 <= corpus["repeat_count"] <= 10:
@@ -104,14 +121,17 @@ def plan(corpus, voices, seed):
     return tasks
 
 
-def wav_duration_ms(path):
+def wav_info(path):
     with wave.open(str(path), "rb") as f:
         frames, rate, width, channels = f.getnframes(), f.getframerate(), f.getsampwidth(), f.getnchannels()
+        compression = f.getcomptype()
         if frames <= 0 or rate <= 0 or width <= 0 or channels <= 0:
             raise ValueError("Empty WAV")
         if len(f.readframes(frames)) != frames * width * channels:
             raise ValueError("Truncated WAV")
-        return frames * 1000 / rate
+        return {"duration_ms": frames * 1000 / rate, "sample_rate_hz": rate, "channels": channels,
+                "sample_width_bits": width * 8,
+                "audio_encoding": f"WAV/PCM_{width * 8}LE" if compression == "NONE" else f"WAV/{compression}"}
 
 
 def safe_run_dir(path):
@@ -141,7 +161,8 @@ def provenance(voice):
     if not Path(voice["command"][0]).is_file():
         error = "missing_executable"
     return {"id": voice["id"], "engine": voice["engine"], "engine_version": voice["engine_version"],
-            "revision": voice["revision"], "model_files": files, "parameters": voice.get("parameters", {}),
+            "source_repo": voice.get("source_repo"), "revision": voice["revision"],
+            "model_files": files, "parameters": voice.get("parameters", {}),
             "inference_seed": voice.get("inference_seed"), "license_status": voice["license_status"],
             "license_evidence": voice.get("license_evidence"),
             "preflight_error": error}
@@ -177,8 +198,9 @@ def synthesize(voice, item, take, out, timeout, preflight_error=None):
                 if code:
                     raise subprocess.CalledProcessError(code, args)
         elapsed = time.monotonic() - started
-        duration = wav_duration_ms(target)
-        row.update(status="ok", audio=str(target.relative_to(out)), duration_ms=duration,
+        audio_info = wav_info(target)
+        duration = audio_info["duration_ms"]
+        row.update(status="ok", audio=str(target.relative_to(out)), **audio_info,
                    overrun_ms=max(0, duration - item["target_ms"]), elapsed_s=elapsed,
                    rtf=elapsed / (duration / 1000), audio_sha256=sha(target))
     except subprocess.TimeoutExpired:
@@ -282,6 +304,68 @@ def blind_order(rows, seed):
     return sorted(pairs, key=lambda p: p[1]["item"])
 
 
+def paired_review_groups(clip_rows, corpus, seed):
+    """Build randomized prompt groups for paired stress items without exposing conditions."""
+    validate_corpus(corpus)
+
+    def domain_rng(domain):
+        material = f"owli-tts-t2-paired-blind-v1\0{domain}\0{seed}".encode("utf-8")
+        derived_seed = int.from_bytes(hashlib.sha256(material).digest(), "big")
+        return random.Random(derived_seed)
+
+    item_meta = {item["id"]: item for item in corpus["items"]}
+    rows_by_pair = {}
+    rows_by_item = {}
+    for clip, row in clip_rows:
+        item = item_meta[row["item"]]
+        if "pair_id" in item:
+            rows_by_pair.setdefault((row["voice"], item["pair_id"], row["take"]), []).append((clip, row, item))
+        else:
+            rows_by_item.setdefault(item["id"], []).append((clip, row, item))
+
+    group_id_rng = domain_rng("group-ids")
+    within_group_rng = domain_rng("within-group-order")
+    group_order_rng = domain_rng("group-presentation-order")
+    seen = set()
+
+    def new_group_id():
+        while True:
+            value = f"group_{group_id_rng.getrandbits(48):012x}"
+            if value not in seen:
+                seen.add(value)
+                return value
+
+    groups = []
+    clip_groups = {}
+    for (voice, pair_id, take), entries in sorted(rows_by_pair.items()):
+        entries = list(entries)
+        within_group_rng.shuffle(entries)
+        group_id = new_group_id()
+        prompt = entries[0][2]["canonical_prompt"]
+        group = {"group": group_id, "prompt": prompt,
+                 "entries": [(clip, row["item"]) for clip, row, _ in entries]}
+        groups.append(group)
+        for clip, row, item in entries:
+            clip_groups[clip] = {"group": group_id, "pair_id": pair_id,
+                                 "variant": item["category"], "voice": voice, "take": take}
+
+    for item_id, entries in sorted(rows_by_item.items()):
+        entries = list(entries)
+        within_group_rng.shuffle(entries)
+        group_id = new_group_id()
+        prompt = entries[0][2].get("canonical_prompt", entries[0][2]["text"])
+        groups.append({"group": group_id, "prompt": prompt,
+                       "entries": [(clip, row["item"]) for clip, row, _ in entries]})
+        for clip, row, _ in entries:
+            clip_groups[clip] = {"group": group_id, "pair_id": None,
+                                 "variant": None, "voice": row["voice"], "take": row["take"]}
+
+    group_order_rng.shuffle(groups)
+    if set(clip_groups) != {clip for clip, _ in clip_rows}:
+        raise ValueError("Every successful clip must appear in exactly one review group")
+    return groups, clip_groups
+
+
 def loudness(path):
     result = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", str(path),
         "-af", "aformat=channel_layouts=mono,loudnorm=I=-23:TP=-1:LRA=7:print_format=json",
@@ -310,7 +394,7 @@ def listening_copy(source, target):
                     "-af", f"aformat=channel_layouts=mono,volume={gain:.6f}dB", "-ar", "24000", "-ac", "1",
                     "-c:a", "pcm_s16le", "-map_metadata", "-1", str(target)],
                    check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    wav_duration_ms(target)
+    wav_info(target)
     after = loudness(target)
     return {"status": status, "gain_db": gain, "before_lufs": before["input_i"],
             "after_lufs": after["input_i"], "after_dbtp": after["input_tp"]}
@@ -352,6 +436,60 @@ document.getElementById('save').onclick = () => {
 </script></html>"""
 
 
+def paired_html_page(groups):
+    labels = {"naturalness": "Natürlichkeit", "intelligibility": "Verständlichkeit",
+              "pronunciation": "Aussprache", "ad_style": "Neutraler AD-Stil",
+              "consistency": "Stimmkonsistenz"}
+    sections = []
+    for group in groups:
+        group_id = validate_id(group["group"])
+        cards = []
+        for clip, _item in group["entries"]:
+            clip = validate_id(clip)
+            fields = []
+            for key in RATINGS:
+                options = '<option value="">Nicht bewertet</option>' + "".join(
+                    f'<option value="{i}">{i}</option>' for i in range(1, 6))
+                fields.append(f'<label>{labels[key]} <select data-key="{key}">{options}</select></label>')
+            cards.append(
+                f'<fieldset data-clip="{clip}"><legend>{clip}</legend>'
+                f'<audio controls preload="none" src="audio/{clip}.wav"></audio>'
+                + "".join(fields)
+                + '<label>Notizen <textarea data-key="notes"></textarea></label>'
+                + f'<label>Bevorzugt innerhalb der Gruppe '
+                  f'<input type="radio" name="preferred-{group_id}" value="{clip}" data-key="preferred"></label>'
+                + '</fieldset>')
+        sections.append(
+            f'<section class="review-group" data-group="{group_id}">'
+            f'<p class="prompt">{html.escape(group["prompt"])}</p>'
+            + "".join(cards) + '</section>')
+    return """<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Owli TTS – Blindhörtest</title>
+<style>body{font:1rem system-ui;max-width:48rem;margin:auto;padding:1rem}.review-group{margin:1rem 0;padding:1rem;border:1px solid #888}fieldset{margin:1rem 0;padding:1rem}label{display:block;margin:.7rem 0}audio{width:100%}button{padding:.8rem}textarea{display:block;width:95%}</style>
+<h1>Owli TTS – Blindhörtest</h1><p>Vergleiche die Proben innerhalb jeder Gruppe. Der Bezugstext ist für alle Proben einer Gruppe gleich. 1 = sehr schlecht, 3 = ausreichend, 5 = ausgezeichnet. Stimmkonsistenz nur bewerten, wenn beurteilbar. Bevorzugte Probe optional markieren. Bewertungen sind nicht vorausgefüllt. Vor Schließen CSV exportieren.</p>
+<label>Testpersonen-Code (frei wählbar, kein Klarname) <input id="person"></label>""" + "".join(sections) + r"""
+<button id="save">Bewertungen als CSV exportieren</button>
+<script>
+document.getElementById('save').onclick = () => {
+ const keys=['naturalness','intelligibility','pronunciation','ad_style','consistency','notes','preferred'];
+ const rows=[['listener','group','clip',...keys]];
+ for(const g of document.querySelectorAll('.review-group')) {
+   const group=g.dataset.group;
+   const selected=g.querySelector('input[type="radio"][data-key="preferred"]:checked');
+   for(const f of g.querySelectorAll('fieldset')) {
+     rows.push([document.getElementById('person').value,group,f.dataset.clip,...keys.map(k=>{
+       if(k==='preferred') return selected && selected.value===f.dataset.clip?'yes':'';
+       const e=f.querySelector('[data-key="'+k+'"]'); return e.value===undefined?e.value:e.value;
+     })]);
+   }
+ }
+ const esc=v=>{v=String(v); if(/^[\s]*[=+\-@]/.test(v))v="'"+v; return '"'+v.replace(/"/g,'""')+'"';};
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(esc).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='ratings.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+</script></html>"""
+
+
 def blind(out, seed):
     out = safe_run_dir(out)
     manifest = load(out / "manifest.json")
@@ -359,15 +497,17 @@ def blind(out, seed):
         raise ValueError("Run incomplete")
     rows = load(out / "results.json")["rows"]
     corpus = load(out / "corpus.json")
-    prompts = {item["id"]: item["text"] for item in corpus["items"]}
+    prompts = {item["id"]: item.get("canonical_prompt", item["text"]) for item in corpus["items"]}
+    paired = any("pair_id" in item for item in corpus["items"])
     order = blind_order(rows, seed)
     if not order:
         raise ValueError("No successful audio")
     folder = out / f"blind-{seed}"
     folder.mkdir(exist_ok=False)
     (folder / "audio").mkdir()
+    blind_algorithm = "domain-separated-opaque-paired-v1" if paired else "domain-separated-opaque-ids-v2"
     manifest["blind_generation"] = {
-        "algorithm": "domain-separated-opaque-ids-v2",
+        "algorithm": blind_algorithm,
         "code_revision": code_revision(),
         "seed": seed,
     }
@@ -381,10 +521,19 @@ def blind(out, seed):
         measurements.append({"clip": clip, **measured})
         mapping.append({"clip": clip, "voice": row["voice"], "item": row["item"], "take": row["take"]})
         entries.append((clip, row["item"], prompts[row["item"]]))
-    (folder / "index.html").write_text(html_page(entries), encoding="utf-8")
+    if paired:
+        groups, clip_groups = paired_review_groups(order, corpus, seed)
+        mapping_by_clip = {entry["clip"]: entry for entry in mapping}
+        for clip, details in clip_groups.items():
+            mapping_by_clip[clip].update({"group": details["group"], "pair_id": details["pair_id"],
+                                          "condition": details["variant"]})
+        page = paired_html_page(groups)
+    else:
+        page = html_page(entries)
+    (folder / "index.html").write_text(page, encoding="utf-8")
     write_json(out / f"blind-key-{seed}.json", {
         "schema_version": 1, "seed": seed,
-        "algorithm": "domain-separated-opaque-ids-v2", "mapping": mapping,
+        "algorithm": blind_algorithm, "mapping": mapping,
     })
     write_json(out / f"blind-loudness-{seed}.json", {"schema_version": 1, "clips": measurements})
     print(folder / "index.html")
@@ -397,6 +546,8 @@ def bundle(out):
     fixed = ["manifest.json", "results.json", "results.csv", "summary.md", "corpus.json", "candidates.json"]
     if (out / "pip-freeze.txt").is_file():
         fixed.append("pip-freeze.txt")
+    if (out / "model-provenance.json").is_file():
+        fixed.append("model-provenance.json")
     files = [out / name for name in fixed]
     for row in load(out / "results.json")["rows"]:
         if row["status"] == "ok":
@@ -404,6 +555,9 @@ def bundle(out):
             if sha(file) != row["audio_sha256"]:
                 raise ValueError("Audio integrity mismatch")
             files.append(file)
+            trace = file.with_suffix(".trace.json")
+            if trace.is_file():
+                files.append(trace)
     for key in sorted(out.glob("blind-key-*.json")):
         files.append(key)
         data = load(key)
