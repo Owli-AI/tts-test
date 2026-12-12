@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "repeat_ids": [],
+  "repeat_count": 1,
+  "items": [
+    {
+      "id": "p_time_raw",
+      "text": "Die Uhr zeigt 21:07 Uhr.",
+      "target_ms": 4000,
+      "category": "raw",
+      "pair_id": "time"
+    },
+    {
+      "id": "p_time_norm",
+      "text": "Die Uhr zeigt einundzwanzig Uhr sieben.",
+      "target_ms": 4000,
+      "category": "normalized",
+      "pair_id": "time"
+    },
+    {
+      "id": "p_date_raw",
+      "text": "Auf dem Kalender steht der 3. Mai.",
+      "target_ms": 4000,
+      "category": "raw",
+      "pair_id": "date"
+    },
+    {
+      "id": "p_date_norm",
+      "text": "Auf dem Kalender steht der dritte Mai.",
+      "target_ms": 4000,
+      "category": "normalized",
+      "pair_id": "date"
+    },
+    {
+      "id": "p_date_case_raw",
+      "text": "Sie wartet seit dem 3. Mai.",
+      "target_ms": 3500,
+      "category": "raw",
+      "pair_id": "date_case"
+    },
+    {
+      "id": "p_date_case_norm",
+      "text": "Sie wartet seit dem dritten Mai.",
+      "target_ms": 3500,
+      "category": "normalized",
+      "pair_id": "date_case"
+    },
+    {
+      "id": "p_decimal_raw",
+      "text": "Das Thermometer zeigt 12,5 °C.",
+      "target_ms": 4500,
+      "category": "raw",
+      "pair_id": "decimal"
+    },
+    {
+      "id": "p_decimal_norm",
+      "text": "Das Thermometer zeigt zwölf Komma fünf Grad Celsius.",
+      "target_ms": 4500,
+      "category": "normalized",
+      "pair_id": "decimal"
+    },
+    {
+      "id": "p_number_raw",
+      "text": "Auf der Kiste steht die Nummer 007.",
+      "target_ms": 4500,
+      "category": "raw",
+      "pair_id": "number"
+    },
+    {
+      "id": "p_number_norm",
+      "text": "Auf der Kiste steht die Nummer null null sieben.",
+      "target_ms": 4500,
+      "category": "normalized",
+      "pair_id": "number"
+    },
+    {
+      "id": "p_abbrev_raw",
+      "text": "Das GPS-Signal bricht ab.",
+      "target_ms": 3500,
+      "category": "raw",
+      "pair_id": "abbrev"
+    },
+    {
+      "id": "p_abbrev_norm",
+      "text": "Das Ge Pe Es Signal bricht ab.",
+      "target_ms": 3500,
+      "category": "normalized",
+      "pair_id": "abbrev"
+    },
+    {
+      "id": "p_name_fr",
+      "text": "Miriam reicht François die Schlüssel.",
+      "target_ms": 3500,
+      "category": "name",
+      "language": "French",
+      "target_pronunciation": "François /fʁɑ̃.swa/"
+    },
+    {
+      "id": "p_name_en",
+      "text": "James hebt den Kopf.",
+      "target_ms": 2500,
+      "category": "name",
+      "language": "English",
+      "target_pronunciation": "James /dʒeɪmz/"
+    },
+    {
+      "id": "p_name_es",
+      "text": "Lucía öffnet das Fenster.",
+      "target_ms": 3000,
+      "category": "name",
+      "language": "Spanish",
+      "target_pronunciation": "Lucía /luˈsi.a/ (Latin American reading selected for this fixture)"
+    }
+  ]
+}
