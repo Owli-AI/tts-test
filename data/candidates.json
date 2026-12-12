@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "notice": "T1 Piper sources and dataset chains checked on 2026-12-12; see each evidence list. Dataset provenance is not an independent license grant for weights or generated audio. No audio publication is authorized.",
+  "notice": "T1 Piper sources and T2 Kokoro/Pocket TTS sources checked on 2026-12-12. See each evidence list. Dataset provenance, model licenses, speaker rights and generated-output rights are separate. Rights questions left unclear mean local evaluation only; no generated audio is authorized for publication.",
   "candidates": [
     {
       "id": "piper_baseline",
@@ -97,56 +97,104 @@
     {
       "id": "kokoro_thorsten",
       "name": "Kokoro Thorsten",
-      "source": "https://huggingface.co/Thorsten-Voice/Kokoro",
+      "source": "https://huggingface.co/Thorsten-Voice/Kokoro/tree/734e593d320a3d876bede7020f773dfd481a0cc7",
       "phase": "T2",
       "license": {
-        "software": null,
-        "weights": null,
-        "training_data": null,
-        "reference_voice": null,
-        "output_rights": null,
-        "attribution": null,
-        "revision": null,
-        "checked_date": null,
-        "evidence": [],
-        "status": "unverified"
-      }
+        "software": "Pinned semidark/kokoro and semidark/misaki forks are Apache-2.0; eSpeak NG is an isolated system dependency and has separate GPL-3.0-or-later terms.",
+      "weights": "The pinned model card labels the repository Apache-2.0. The card calls model.pth epoch 5, but repository metadata shows model.pth and model_ep10.pth are byte-identical. To honor the pre-registered epoch-5 choice, use explicit model_ep5.pth (SHA-256 0bbe3f8d6a97b74352aae58f344531eb291bb8b4738bf3c9476e97ec63d68ded) and matching voices/thorsten_ep5.pt (SHA-256 63ead702015953db38cf5640bb19b1d32fed6a5e9e597372388cc17498f0eccd), both pinned and verified. This does not independently settle speaker or output rights.",
+        "training_data": "The model card says the fine-tune uses the Thorsten-Voice dataset, marked CC0/public domain. The base is Kokoro-82M; dataset rights do not grant rights to the speaker identity.",
+        "reference_voice": "The model card describes the output as Thorsten’s own voice and identifies Thorsten Müller / Thorsten-Voice recordings. No separate speaker-consent or likeness grant was independently verified.",
+        "output_rights": "Model assets are labeled Apache-2.0, but speaker-specific rights and generated-output treatment remain unresolved. Internal local evaluation only; do not publish audio.",
+        "attribution": "Keep Apache-2.0 notices and credit Thorsten-Voice if later distribution is authorized; no audio distribution is currently cleared.",
+        "revision": "Thorsten-Voice/Kokoro@734e593d320a3d876bede7020f773dfd481a0cc7; semidark/kokoro@b96fef95e6a746495f92443fac7c688f90fc57fc; semidark/misaki@6d252a2e02f3b030f22f56686f1a73786c16ffc8",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://huggingface.co/Thorsten-Voice/Kokoro/blob/734e593d320a3d876bede7020f773dfd481a0cc7/README.md",
+          "https://github.com/semidark/kokoro/tree/b96fef95e6a746495f92443fac7c688f90fc57fc",
+          "https://github.com/semidark/misaki/tree/6d252a2e02f3b030f22f56686f1a73786c16ffc8",
+          "https://www.thorsten-voice.de/"
+        ],
+        "status": "unclear"
+      },
+    "research_note": "A pinned-file check found the card's claim that model.pth is epoch 5 does not match the artifacts: its LFS hash equals model_ep10.pth. The experiment therefore uses explicit model_ep5.pth and matching thorsten_ep5.pt, as pre-registered, rather than silently accepting model.pth. The required short-ü G2P substitution is limited to phoneme output ʏ→y; source text and grapheme sequence remain unchanged. The adapter fails if returned text chunks do not cover the source word sequence or reach Kokoro’s 510-character phoneme truncation boundary."
     },
     {
       "id": "kokoro_victoria",
       "name": "Kokoro Victoria",
-      "source": "https://huggingface.co/kikiri-tts/kikiri-german-victoria",
+      "source": "https://huggingface.co/kikiri-tts/kikiri-german-victoria/tree/ce81e200ff9203e1a3b042cd678c48e3ffb85cef",
       "phase": "T2",
       "license": {
-        "software": null,
-        "weights": null,
-        "training_data": null,
-        "reference_voice": null,
-        "output_rights": null,
-        "attribution": null,
-        "revision": null,
-        "checked_date": null,
-        "evidence": [],
-        "status": "unverified"
-      }
+        "software": "Pinned semidark/kokoro and semidark/misaki forks are Apache-2.0; eSpeak NG is an isolated system dependency and has separate GPL-3.0-or-later terms.",
+        "weights": "The pinned model card labels the repository Apache-2.0. The ep10 checkpoint and voices/victoria.pt are pinned and SHA-256 verified.",
+        "training_data": "The model card describes 455 training samples and a base named kikiri-german-base-51speakers-synthetic; the underlying synthetic-data generation and permission chain are not detailed in the card.",
+        "reference_voice": "The model card labels the single speaker Victoria Asztaller (synthetic). The speaker source/provenance and any separate voice-use grant were not independently established.",
+        "output_rights": "The checkpoint is labeled Apache-2.0, but source-voice provenance and generated-output rights are unresolved. Internal local evaluation only; do not publish audio.",
+        "attribution": "Retain the model’s Apache-2.0 notices and credit Kikiri / the model author if later distribution is authorized; no audio distribution is currently cleared.",
+        "revision": "kikiri-tts/kikiri-german-victoria@ce81e200ff9203e1a3b042cd678c48e3ffb85cef; semidark/kokoro@b96fef95e6a746495f92443fac7c688f90fc57fc; semidark/misaki@6d252a2e02f3b030f22f56686f1a73786c16ffc8",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://huggingface.co/kikiri-tts/kikiri-german-victoria/blob/ce81e200ff9203e1a3b042cd678c48e3ffb85cef/README.md",
+          "https://huggingface.co/kikiri-tts/kikiri-german-base-51speakers-synthetic",
+          "https://github.com/semidark/kokoro/tree/b96fef95e6a746495f92443fac7c688f90fc57fc",
+          "https://github.com/semidark/misaki/tree/6d252a2e02f3b030f22f56686f1a73786c16ffc8"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "The model card recommends ep10 and the provided voicepack; no checkpoint/voice search was performed. Integration uses the pinned Kokoro KModel API with weights_only=True."
     },
     {
       "id": "pocket_de",
       "name": "Pocket TTS Deutsch",
-      "source": "https://github.com/kyutai-labs/pocket-tts",
+      "source": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/1e08e6a23401048648a9fdcfde2f89348215c2a7",
       "phase": "T2",
       "license": {
-        "software": null,
-        "weights": null,
-        "training_data": null,
-        "reference_voice": null,
-        "output_rights": null,
-        "attribution": null,
-        "revision": null,
-        "checked_date": null,
-        "evidence": [],
-        "status": "unverified"
-      }
+        "software": "kyutai-labs/pocket-tts v4.0.1 is MIT-licensed. PyTorch and the Python runtime are installed only in a separate CPU-only venv; exact resolved versions are recorded in each run.",
+        "weights": "Public kyutai/pocket-tts-without-voice-cloning safetensors are labeled CC BY 4.0 at their pinned revisions. The gated kyutai/pocket-tts weights are not downloaded or accessed. Model/tokenizer/embedding hashes are recorded separately.",
+        "training_data": "The pinned Pocket model card does not give a complete German training-data provenance/license chain.",
+        "reference_voice": "The built-in juergen embedding is a precomputed safetensors voice state, not a new audio-prompt clone. A Kyutai collaborator identifies its source as a Mozilla Data Collective dataset in issue #190, but that thread does not state the dataset license or a speaker-consent grant.",
+        "output_rights": "The model card labels weights CC BY 4.0 and lists prohibited uses; the Juergen source-data/license and speaker rights remain unresolved. Internal local evaluation only; do not publish audio.",
+        "attribution": "CC BY 4.0 attribution duties apply to the model artifacts if redistributed. The source-dataset and voice attribution obligations remain unresolved; no audio distribution is currently cleared.",
+        "revision": "kyutai-labs/pocket-tts@a922b912dfa366975294afb568d815b305acde5d; German no-cloning model+voice @1e08e6a23401048648a9fdcfde2f89348215c2a7; tokenizer @4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://github.com/kyutai-labs/pocket-tts/tree/a922b912dfa366975294afb568d815b305acde5d",
+          "https://github.com/kyutai-labs/pocket-tts/blob/a922b912dfa366975294afb568d815b305acde5d/pocket_tts/config/german_24l.yaml",
+          "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/1e08e6a23401048648a9fdcfde2f89348215c2a7",
+          "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+          "https://huggingface.co/kyutai/tts-voices",
+          "https://github.com/kyutai-labs/pocket-tts/issues/190",
+          "https://mozilladatacollective.com/datasets/cmmytggb100hamf07z06g4iae"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "Uses only the public no-cloning model path and precomputed juergen.safetensors. The local config replaces every remote URI with the same hash-verified public artifacts and has no gated-model fallback/network access."
+    },
+    {
+      "id": "pocket_de_24l",
+      "name": "Pocket TTS Deutsch 24-layer",
+      "source": "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+      "phase": "T2",
+      "license": {
+        "software": "kyutai-labs/pocket-tts v4.0.1 is MIT-licensed. PyTorch and the Python runtime are installed only in a separate CPU-only venv; exact resolved versions are recorded in each run.",
+        "weights": "Public kyutai/pocket-tts-without-voice-cloning safetensors are labeled CC BY 4.0 at their pinned revisions. The gated kyutai/pocket-tts weights are not downloaded or accessed. Model/tokenizer/embedding hashes are recorded separately.",
+        "training_data": "The pinned Pocket model card does not give a complete German training-data provenance/license chain.",
+        "reference_voice": "The built-in juergen embedding is a precomputed safetensors voice state, not a new audio-prompt clone. A Kyutai collaborator identifies its source as a Mozilla Data Collective dataset in issue #190, but that thread does not state the dataset license or a speaker-consent grant.",
+        "output_rights": "The model card labels weights CC BY 4.0 and lists prohibited uses; the Juergen source-data/license and speaker rights remain unresolved. Internal local evaluation only; do not publish audio.",
+        "attribution": "CC BY 4.0 attribution duties apply to the model artifacts if redistributed. The source-dataset and voice attribution obligations remain unresolved; no audio distribution is currently cleared.",
+        "revision": "kyutai-labs/pocket-tts@a922b912dfa366975294afb568d815b305acde5d; German_24l no-cloning model+voice+tokenizer @4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://github.com/kyutai-labs/pocket-tts/tree/a922b912dfa366975294afb568d815b305acde5d",
+          "https://github.com/kyutai-labs/pocket-tts/blob/a922b912dfa366975294afb568d815b305acde5d/pocket_tts/config/german_24l.yaml",
+          "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/1e08e6a23401048648a9fdcfde2f89348215c2a7",
+          "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+          "https://huggingface.co/kyutai/tts-voices",
+          "https://github.com/kyutai-labs/pocket-tts/issues/190",
+          "https://mozilladatacollective.com/datasets/cmmytggb100hamf07z06g4iae"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "Separate 24-layer variant of Pocket german. Uses the public no-cloning 24-layer model and its matching juergen embedding at the pinned revision; no quantization or silent fallback."
     },
     {
       "id": "qwen_design",
@@ -208,6 +256,15 @@
     "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md",
     "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
     "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0",
-    "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD"
+    "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD",
+    "https://huggingface.co/Thorsten-Voice/Kokoro/tree/734e593d320a3d876bede7020f773dfd481a0cc7",
+    "https://huggingface.co/kikiri-tts/kikiri-german-victoria/tree/ce81e200ff9203e1a3b042cd678c48e3ffb85cef",
+    "https://github.com/semidark/kokoro/tree/b96fef95e6a746495f92443fac7c688f90fc57fc",
+    "https://github.com/semidark/misaki/tree/6d252a2e02f3b030f22f56686f1a73786c16ffc8",
+    "https://github.com/kyutai-labs/pocket-tts/tree/a922b912dfa366975294afb568d815b305acde5d",
+    "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/1e08e6a23401048648a9fdcfde2f89348215c2a7",
+    "https://huggingface.co/kyutai/pocket-tts-without-voice-cloning/tree/4e1e0a3e611c51c0b4ed8174fc10f32a54644303",
+    "https://github.com/kyutai-labs/pocket-tts/issues/190",
+    "https://mozilladatacollective.com/datasets/cmmytggb100hamf07z06g4iae"
   ]
 }

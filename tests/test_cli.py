@@ -42,6 +42,8 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(rows), 3)
         self.assertTrue(all(r["duration_ms"] == 1000 and r["overrun_ms"] == 500 for r in rows))
+        self.assertTrue(all((r["sample_rate_hz"], r["channels"], r["sample_width_bits"], r["audio_encoding"])
+                            == (16000, 1, 16, "WAV/PCM_16LE") for r in rows))
         self.assertTrue(all(r["rtf"] > 0 and (r["peak_rss_mb"] is None or r["peak_rss_mb"] > 0) for r in rows))
         self.assertTrue(cli.load(out / "manifest.json")["complete"])
         cli.bundle(out)
@@ -50,6 +52,18 @@ class PilotTests(unittest.TestCase):
             self.assertNotIn("logs", z.namelist())
             self.assertFalse(any(n.startswith("logs/") for n in z.namelist()))
             self.assertIn("pip-freeze.txt", z.namelist())
+            self.assertTrue(any(name.endswith(".trace.json") for name in z.namelist()))
+
+    def test_run_preserves_utf8_text_for_adapter(self):
+        text = "Mädchen, François, 21:07 Uhr und Nummer 007."
+        self.corpus = {"schema_version": 1, "repeat_ids": [], "repeat_count": 1,
+                       "items": [{"id": "unicode", "text": text, "target_ms": 4000}]}
+        code, out, rows = self.execute()
+        self.assertEqual(code, 0)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((out / "inputs/unicode.txt").read_text(encoding="utf-8"), text)
+        log = next((out / "logs").glob("*.log")).read_text(encoding="utf-8")
+        self.assertIn('INPUT_TEXT="Mädchen, François, 21:07 Uhr und Nummer 007."', log)
 
     def test_failure(self):
         self.voice["command"][2] = "fail"
@@ -88,6 +102,58 @@ class PilotTests(unittest.TestCase):
 
     def test_plan_reproducibility(self):
         self.assertEqual(cli.plan(self.corpus, [self.voice], 42), cli.plan(self.corpus, [self.voice], 42))
+
+    def test_paired_corpus_requires_shared_canonical_prompt(self):
+        corpus = {"schema_version": 1, "repeat_ids": [], "repeat_count": 1, "items": [
+            {"id": "raw", "text": "Die Nummer 007.", "target_ms": 1000, "category": "raw",
+             "pair_id": "number", "canonical_prompt": "Die Nummer 007."},
+            {"id": "normalized", "text": "Die Nummer null null sieben.", "target_ms": 1000,
+             "category": "normalized", "pair_id": "number", "canonical_prompt": "Die Nummer 007."},
+        ]}
+        cli.validate_corpus(corpus)
+        corpus["items"][1]["canonical_prompt"] = "Die Nummer null null sieben."
+        with self.assertRaisesRegex(ValueError, "same canonical_prompt"):
+            cli.validate_corpus(corpus)
+
+    def test_paired_presentation_hides_conditions_and_randomizes_each_pair(self):
+        corpus = {"schema_version": 1, "repeat_ids": [], "repeat_count": 1, "items": []}
+        for pair_id, raw, normalized in (
+                ("time", "Die Uhr zeigt 21:07 Uhr.", "Die Uhr zeigt einundzwanzig Uhr sieben."),
+                ("date", "Der 3. Mai steht im Kalender.", "Der dritte Mai steht im Kalender."),
+                ("number", "Die Nummer ist 007.", "Die Nummer ist null null sieben.")):
+            corpus["items"].extend([
+                {"id": f"{pair_id}_raw", "text": raw, "target_ms": 1000, "category": "raw",
+                 "pair_id": pair_id, "canonical_prompt": raw},
+                {"id": f"{pair_id}_norm", "text": normalized, "target_ms": 1000,
+                 "category": "normalized", "pair_id": pair_id, "canonical_prompt": raw},
+            ])
+        corpus["items"].append({"id": "name", "text": "Miriam reicht François die Schlüssel.",
+                                "target_ms": 1000, "category": "name",
+                                "canonical_prompt": "Miriam reicht François die Schlüssel."})
+        voices = [dict(self.voice, id="mock_a"), dict(self.voice, id="mock_b")]
+        tasks = cli.plan(corpus, voices, 42)
+        rows = [{"voice": voice["id"], "item": item["id"], "take": take, "status": "ok"}
+                for voice, item, take in tasks]
+        order = cli.blind_order(rows, 42)
+        groups, clip_groups = cli.paired_review_groups(order, corpus, 42)
+        page = cli.paired_html_page(groups)
+
+        self.assertEqual(groups, cli.paired_review_groups(order, corpus, 42)[0])
+        self.assertEqual(len(clip_groups), len(rows))
+        self.assertNotIn("data-item", page)
+        self.assertNotIn("pair_id", page)
+        self.assertNotIn("normalized", page)
+        self.assertNotIn("number_norm", page)
+        self.assertIn("Die Uhr zeigt 21:07 Uhr.", page)
+        self.assertEqual(page.count("<fieldset data-clip="), len(rows))
+        self.assertIn("data-key=\"preferred\"", page)
+        orientations = {
+            clip_groups[entries[0][0]]["variant"]
+            for group in groups if len(group["entries"]) == 2
+            for entries in [group["entries"]]
+            if clip_groups[entries[0][0]]["pair_id"] is not None
+        }
+        self.assertEqual(orientations, {"raw", "normalized"})
 
     def test_blind_ids_do_not_form_voice_blocks_with_shared_seed(self):
         corpus = cli.load(cli.ROOT / "data/corpus.json")
