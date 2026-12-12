@@ -234,6 +234,9 @@ def run(config_path, corpus_path, out):
     shutil.copyfile(corpus_path, out / "corpus.json")
     shutil.copyfile(config_path, out / "local-config.json")  # local only; excluded from ZIP
     shutil.copyfile(ROOT / "data/candidates.json", out / "candidates.json")
+    package_freeze = Path(config_path).expanduser().resolve().parent / "pip-freeze.txt"
+    if package_freeze.is_file():
+        shutil.copyfile(package_freeze, out / "pip-freeze.txt")
     for item in corpus["items"]:
         (out / "inputs" / (item["id"] + ".txt")).write_text(item["text"], encoding="utf-8")
     voices = {v["id"]: provenance(v) for v in config["voices"]}
@@ -304,12 +307,13 @@ def html_page(entries):
     cards = []
     labels = {"naturalness":"Natürlichkeit", "intelligibility":"Verständlichkeit", "pronunciation":"Aussprache",
               "ad_style":"Neutraler AD-Stil", "consistency":"Stimmkonsistenz"}
-    for clip, item in entries:
+    for clip, item, prompt in entries:
         fields = []
         for key in RATINGS:
             options = '<option value="">Nicht bewertet</option>' + "".join(f'<option>{i}</option>' for i in range(1,6))
             fields.append(f'<label>{labels[key]} <select data-key="{key}">{options}</select></label>')
-        cards.append(f'<fieldset data-clip="{clip}" data-item="{html.escape(item)}"><legend>{html.escape(item)} — {clip}</legend>'
+        cards.append(f'<fieldset data-clip="{clip}" data-item="{html.escape(item)}"><legend>{clip}</legend>'
+                     f'<p class="prompt">{html.escape(prompt)}</p>'
                      f'<audio controls preload="none" src="audio/{clip}.wav"></audio>'
                      + "".join(fields) + '<label>Notizen <textarea data-key="notes"></textarea></label>'
                      '<label>Bevorzugt für diesen Text <input type="checkbox" data-key="preferred"></label></fieldset>')
@@ -341,6 +345,8 @@ def blind(out, seed):
     if not manifest["complete"]:
         raise ValueError("Run incomplete")
     rows = load(out / "results.json")["rows"]
+    corpus = load(out / "corpus.json")
+    prompts = {item["id"]: item["text"] for item in corpus["items"]}
     order = blind_order(rows, seed)
     if not order:
         raise ValueError("No successful audio")
@@ -355,7 +361,7 @@ def blind(out, seed):
         measured = listening_copy(source, folder / "audio" / (clip + ".wav"))
         measurements.append({"clip": clip, **measured})
         mapping.append({"clip": clip, "voice": row["voice"], "item": row["item"], "take": row["take"]})
-        entries.append((clip, row["item"]))
+        entries.append((clip, row["item"], prompts[row["item"]]))
     (folder / "index.html").write_text(html_page(entries), encoding="utf-8")
     write_json(out / f"blind-key-{seed}.json", {"schema_version": 1, "seed": seed, "mapping": mapping})
     write_json(out / f"blind-loudness-{seed}.json", {"schema_version": 1, "clips": measurements})
@@ -367,6 +373,8 @@ def bundle(out):
     if not load(out / "manifest.json")["complete"]:
         raise ValueError("Run incomplete")
     fixed = ["manifest.json", "results.json", "results.csv", "summary.md", "corpus.json", "candidates.json"]
+    if (out / "pip-freeze.txt").is_file():
+        fixed.append("pip-freeze.txt")
     files = [out / name for name in fixed]
     for row in load(out / "results.json")["rows"]:
         if row["status"] == "ok":

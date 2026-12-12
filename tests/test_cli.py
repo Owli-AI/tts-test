@@ -26,6 +26,7 @@ class PilotTests(unittest.TestCase):
     def execute(self):
         cli.write_json(self.root / "config.json", self.config)
         cli.write_json(self.root / "corpus.json", self.corpus)
+        (self.root / "pip-freeze.txt").write_text("mock-package==1.0\n", encoding="utf-8")
         out = self.root / "run"
         code = cli.run(self.root / "config.json", self.root / "corpus.json", out)
         return code, out, cli.load(out / "results.json")["rows"]
@@ -46,6 +47,7 @@ class PilotTests(unittest.TestCase):
             self.assertIsNone(z.testzip())
             self.assertNotIn("logs", z.namelist())
             self.assertFalse(any(n.startswith("logs/") for n in z.namelist()))
+            self.assertIn("pip-freeze.txt", z.namelist())
 
     def test_failure(self):
         self.voice["command"][2] = "fail"
@@ -96,6 +98,8 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(cli.blind_order(rows, 42), cli.blind_order(rows, 42))
         cli.blind(out, 42)
         page = (out / "blind-42/index.html").read_text()
+        self.assertIn('<p class="prompt">Test.</p>', page)
+        self.assertIn('data-item="ad01"', page)
         self.assertNotIn("mock__", page)
         self.assertEqual(len(list((out / "blind-42/audio").glob("*.wav"))), 3)
         metrics = cli.load(out / "blind-loudness-42.json")["clips"]

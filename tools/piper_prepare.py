@@ -26,8 +26,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--official-revision", help="Exact HF commit; omit for current main, resolved once")
     parser.add_argument("--cc0-revision", help="Exact HF commit; omit for current main, resolved once")
+    parser.add_argument("--baseline-model", type=Path, help="Read-only path to the project's existing Thorsten baseline ONNX")
+    parser.add_argument("--baseline-config", type=Path, help="Read-only path to its existing Piper JSON sidecar")
     parser.add_argument("--hardware", default="unknown")
     args = parser.parse_args()
+    if bool(args.baseline_model) != bool(args.baseline_config):
+        parser.error("--baseline-model and --baseline-config must be provided together")
     out = args.out.expanduser().resolve()
     if out == ROOT or ROOT in out.parents:
         raise ValueError("Use external directory")
@@ -48,6 +52,9 @@ def main():
     config = {"schema_version": 1, "execution_seed": 42, "timeout_s": 180,
               "hardware": args.hardware, "voices": []}
     version = importlib.metadata.version("piper-tts")
+    candidate_register = json.loads((ROOT / "data/candidates.json").read_text(encoding="utf-8"))
+    license_by_id = {candidate["id"]: candidate.get("license", {})
+                     for candidate in candidate_register["candidates"]}
     for voice, repo, filename in MODELS:
         directory = out / voice
         directory.mkdir()
@@ -60,18 +67,63 @@ def main():
         # Store upstream model card separately from runtime config.
         card = "README.md" if voice == "piper_cc0" else str(Path(filename).parent / "MODEL_CARD")
         hf_hub_download(repo_id=repo, filename=card, revision=revision, local_dir=directory, token=False)
+        model_config = json.loads(Path(paths[1]).read_text(encoding="utf-8"))
+        license_record = license_by_id.get(voice, {})
         config["voices"].append({
             "id": voice, "engine": "piper", "engine_version": version, "revision": revision,
             "source_repo": repo, "command": [sys.executable, "-m", "piper_tts", "-m", paths[0],
-                                             "--input-file", "{input}", "-f", "{output}"],
-            "model_files": paths, "parameters": {}, "inference_seed": None,
-            "license_status": "unverified",
-            "license_evidence": {"sources": ["https://huggingface.co/" + repo + "/blob/" + revision + "/" + card]},
+                                             "-c", paths[1], "--input-file", "{input}", "-f", "{output}"],
+            "model_files": paths, "parameters": model_config.get("inference", {}), "inference_seed": None,
+            "license_status": license_record.get("status", "unverified"),
+            "license_evidence": {
+                "software": license_record.get("software"),
+                "weights": license_record.get("weights"),
+                "training_data": license_record.get("training_data"),
+                "reference_voice": license_record.get("reference_voice"),
+                "output_rights": license_record.get("output_rights"),
+                "attribution": license_record.get("attribution"),
+                "checked_date": license_record.get("checked_date"),
+                "sources": license_record.get("evidence") or
+                           ["https://huggingface.co/" + repo + "/blob/" + revision + "/" + card],
+            },
+        })
+    if args.baseline_model:
+        model = args.baseline_model.expanduser().resolve(strict=True)
+        sidecar = args.baseline_config.expanduser().resolve(strict=True)
+        if not model.is_file() or not sidecar.is_file():
+            raise ValueError("Baseline ONNX and JSON sidecar must both be existing files")
+        baseline_config = json.loads(sidecar.read_text(encoding="utf-8"))
+        config["voices"].insert(0, {
+            "id": "piper_baseline", "engine": "piper", "engine_version": version,
+            "revision": "unresolved-local-copy", "source_repo": "local-installed-copy",
+            "command": [sys.executable, "-m", "piper_tts", "-m", str(model), "-c", str(sidecar),
+                        "--input-file", "{input}", "-f", "{output}"],
+            "model_files": [str(model), str(sidecar)],
+            "parameters": baseline_config.get("inference", {}), "inference_seed": None,
+            "license_status": "restricted",
+            "license_evidence": {
+                "software": "Piper 1.9.0, installed only in this isolated test environment (GPL-3.0-or-later)",
+                "weights": "Existing Thorsten High copy; upstream revision unresolved; SHA-256 recorded in run manifest",
+                "training_data": "Thorsten data marked CC0 in model card; model is derived from Lessac High, whose data-use terms restrict use to research/exploration",
+                "reference_voice": "Thorsten dataset; no separate consent or model-output grant verified",
+                "output_rights": "Unclear/restricted due to Lessac ancestry; internal local comparison only; do not publish audio",
+                "attribution": "No publication permitted on current evidence",
+                "checked_date": "2026-12-12",
+                "sources": [
+                    "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high",
+                    "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+                    "https://github.com/Owli-AI/owli-audio-description/blob/main/docs/experiments/M1_SERVER_INVENTORY.md",
+                ],
+            },
         })
     (out / "config.local.json").write_text(json.dumps(config, indent=2) + "\n")
     (out / "pip-freeze.txt").write_text(subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True))
     print("Resolved revisions:", json.dumps(revisions))
-    print("Prepared local configuration; verify licenses before publication and add actual AD baseline separately.")
+    if args.baseline_model:
+        print("Prepared local configuration with the read-only existing AD baseline and three pinned public voices.")
+    else:
+        print("Prepared local configuration with three pinned public voices; pass both baseline paths for the AD reference.")
+    print("License evidence is attached per voice; unresolved weight/output rights still block publication.")
 
 
 if __name__ == "__main__":
