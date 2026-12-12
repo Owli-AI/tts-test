@@ -6,7 +6,7 @@ Planner defines scope, Builder implements on feature branch, Experimenter runs l
 
 Ubuntu 24.04 LTS: inspect existing approved Piper/Qwen interfaces read-only; install required experiment dependencies in isolated project environments only. No sudo, shared install modifications, credential inspection, untrusted PR execution or cloud TTS. Stop unusual resource usage. No silent model substitution. Treat model artifacts as untrusted; verify source and revision before use. Local configuration is executable trust input, never take command definitions from model output or remote PR.
 
-Hosted CI for synthetic tests is authorized. No persistent self-hosted runner on this public repository; before any self-hosted workflow, verify dedicated ephemeral isolation, repository access restrictions, reviewed commit and explicit project lead approval of the concrete setup. Do not copy private host inventory into public Git.
+Hosted CI for synthetic tests and short CPU integration smoke with verified public model sources and original test texts is authorized. No audio or model artifact uploads; no private data, secrets or inference APIs. No persistent self-hosted runner on this public repository; before any self-hosted workflow, verify dedicated ephemeral isolation, repository access restrictions, reviewed commit and explicit project lead approval of the concrete setup. Do not copy private host inventory into public Git.
 
 No secrets, private paths, raw audio, logs or model weights in Git. Use external run workspace and reviewed sanitized summaries. Licensing: separate engine, model, data, reference voice and output rights. Unclear rights mean no publication. No unauthorized cloning. No project code license decision without lead.
 
