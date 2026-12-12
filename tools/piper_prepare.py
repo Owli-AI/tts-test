@@ -11,17 +11,49 @@ import subprocess
 import sys
 from pathlib import Path
 
-from huggingface_hub import HfApi, hf_hub_download
-
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = (
     ("piper_medium", "rhasspy/piper-voices", "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx"),
     ("piper_cc0", "Thorsten-Voice/Piper-Thorsten-CC0", "onnx/de_DE-thorsten_cc0-medium.onnx"),
     ("piper_kerstin", "rhasspy/piper-voices", "de/de_DE/kerstin/medium/de_DE-kerstin-medium.onnx"),
 )
+LICENSE_FIELDS = (
+    "software", "weights", "training_data", "reference_voice",
+    "output_rights", "attribution", "checked_date",
+)
+
+
+def license_evidence_for_revision(voice, repo, revision, license_by_id):
+    """Use register conclusions only for the exact revision they reviewed."""
+    record = license_by_id.get(voice, {})
+    registered_revision = record.get("revision")
+    selected_revision = f"{repo}@{revision}"
+    details = {field: record.get(field) for field in LICENSE_FIELDS}
+    sources = record.get("evidence") or []
+    if registered_revision == selected_revision:
+        return record.get("status", "unverified"), {
+            "reviewed_revision": registered_revision,
+            **details,
+            "sources": sources,
+        }
+    return "unverified", {
+        "status_note": (
+            f"The selected revision {selected_revision} has no matching license review. "
+            f"The following register entry for {registered_revision or 'no recorded revision'} "
+            "is historical and does not establish rights for it."
+        ),
+        "historical_reference": {
+            "revision": registered_revision,
+            "status": record.get("status", "unverified"),
+            **details,
+            "sources": sources,
+        },
+    }
 
 
 def main():
+    from huggingface_hub import HfApi, hf_hub_download
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--official-revision", help="Exact HF commit; omit for current main, resolved once")
@@ -68,24 +100,15 @@ def main():
         card = "README.md" if voice == "piper_cc0" else str(Path(filename).parent / "MODEL_CARD")
         hf_hub_download(repo_id=repo, filename=card, revision=revision, local_dir=directory, token=False)
         model_config = json.loads(Path(paths[1]).read_text(encoding="utf-8"))
-        license_record = license_by_id.get(voice, {})
+        license_status, license_evidence = license_evidence_for_revision(
+            voice, repo, revision, license_by_id)
         config["voices"].append({
             "id": voice, "engine": "piper", "engine_version": version, "revision": revision,
             "source_repo": repo, "command": [sys.executable, "-m", "piper_tts", "-m", paths[0],
                                              "-c", paths[1], "--input-file", "{input}", "-f", "{output}"],
             "model_files": paths, "parameters": model_config.get("inference", {}), "inference_seed": None,
-            "license_status": license_record.get("status", "unverified"),
-            "license_evidence": {
-                "software": license_record.get("software"),
-                "weights": license_record.get("weights"),
-                "training_data": license_record.get("training_data"),
-                "reference_voice": license_record.get("reference_voice"),
-                "output_rights": license_record.get("output_rights"),
-                "attribution": license_record.get("attribution"),
-                "checked_date": license_record.get("checked_date"),
-                "sources": license_record.get("evidence") or
-                           ["https://huggingface.co/" + repo + "/blob/" + revision + "/" + card],
-            },
+            "license_status": license_status,
+            "license_evidence": license_evidence,
         })
     if args.baseline_model:
         model = args.baseline_model.expanduser().resolve(strict=True)

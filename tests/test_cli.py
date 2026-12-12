@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -7,6 +8,7 @@ import zipfile
 from pathlib import Path
 
 from ttslab import cli
+from tools.piper_prepare import license_evidence_for_revision
 
 
 class PilotTests(unittest.TestCase):
@@ -86,6 +88,41 @@ class PilotTests(unittest.TestCase):
 
     def test_plan_reproducibility(self):
         self.assertEqual(cli.plan(self.corpus, [self.voice], 42), cli.plan(self.corpus, [self.voice], 42))
+
+    def test_blind_ids_do_not_form_voice_blocks_with_shared_seed(self):
+        corpus = cli.load(cli.ROOT / "data/corpus.json")
+        voices = [{"id": name} for name in ("baseline", "medium", "cc0", "kerstin")]
+        tasks = cli.plan(corpus, voices, 42)
+        rows = [{"voice": voice["id"], "item": item["id"], "take": take, "status": "ok"}
+                for voice, item, take in tasks]
+        order = cli.blind_order(rows, 42)
+        self.assertEqual(len(order), 96)
+        self.assertEqual(order, cli.blind_order(rows, 42))
+        self.assertEqual(len({clip for clip, _ in order}), 96)
+        self.assertTrue(all(re.fullmatch(r"clip_[0-9a-f]{12}", clip) for clip, _ in order))
+        by_clip_id = sorted(order, key=lambda pair: pair[0])
+        for start in range(0, 96, 24):
+            self.assertEqual({row["voice"] for _, row in by_clip_id[start:start + 24]},
+                             {voice["id"] for voice in voices})
+
+    def test_license_evidence_must_match_selected_revision(self):
+        old_revision = "a" * 40
+        new_revision = "b" * 40
+        register = {"voice": {
+            "revision": f"example/voices@{old_revision}",
+            "status": "clear", "weights": "historical grant",
+            "evidence": ["https://example.test/card"],
+        }}
+        status, evidence = license_evidence_for_revision(
+            "voice", "example/voices", old_revision, register)
+        self.assertEqual(status, "clear")
+        self.assertEqual(evidence["reviewed_revision"], f"example/voices@{old_revision}")
+        status, evidence = license_evidence_for_revision(
+            "voice", "example/voices", new_revision, register)
+        self.assertEqual(status, "unverified")
+        self.assertNotIn("weights", evidence)
+        self.assertEqual(evidence["historical_reference"]["weights"], "historical grant")
+        self.assertIn(old_revision, evidence["status_note"])
 
     def test_unsafe_id(self):
         self.voice["id"] = "../escape"

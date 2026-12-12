@@ -2,7 +2,7 @@
 
 Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Audiodeskription (AD).
 
-**Status:** T0/T1 – lokaler Piper-Pilot durchgeführt. Die installierte Owli-AD-Referenz `de_DE-thorsten-high` und drei gepinnte neue Stimmen liefen in 96/96 Synthesen erfolgreich; Browser-Playback und CSV-Export sind geprüft. Menschliche Hörbewertungen und Freigabe zur Audioveröffentlichung stehen noch aus. Ergebnisse: [T1-Lokalbericht](docs/experiments/T1_LOCAL.md). [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis unabhängigem Review und menschlicher Abnahme offen.
+**Status:** T0/T1 – lokaler Piper-Pilot durchgeführt. Die installierte Owli-AD-Referenz `de_DE-thorsten-high` und drei gepinnte neue Stimmen liefen in 96/96 Synthesen erfolgreich; Browser-Playback und CSV-Export sind geprüft. Eine qualitative Projektleitungs-Hörprobe (n=1) ist dokumentiert, aber wegen eines inzwischen korrigierten Fehlers bei der ersten Blind-ID-Vergabe nicht als verblindete Auswertung zu behandeln. Numerische Hörbewertungen und Freigabe zur Audioveröffentlichung stehen aus. Ergebnisse: [T1-Lokalbericht](docs/experiments/T1_LOCAL.md). [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis unabhängigem Review und menschlicher Abnahme offen.
 
 ## Einstieg
 - [AGENTS.md](AGENTS.md): Arbeitsregeln.

@@ -8,7 +8,9 @@ The Owli Audio Description M1 inventory names its installed fallback as
 by another Owli application. The local baseline files have SHA-256
 `9df1c43c61149ef9b39e618e2b861fbe41e1fcea9390b2dac62e8761573ea4f1` (ONNX)
 and `6de734444e4c3f9e33b7ebe2746dbc19b71e85f613e79c65acf623200b99a76a`
-(sidecar). Its original upstream commit could not be recovered. The M1
+(sidecar). A focused review also matched the ONNX hash against the Spring and
+Tears of Steel V2 manifests in the Owli AD repository ([Spring V2](https://github.com/Owli-AI/owli-audio-description/blob/main/docs/experiments/M2_4_SPRING_V2_MANIFEST.json), [Tears of Steel V2](https://github.com/Owli-AI/owli-audio-description/blob/main/docs/experiments/M2_5_TEARS_V2_MANIFEST.json)). Its original upstream
+commit could not be recovered. The M1
 inventory reports Piper 1.8.0 for the existing runtime; for controlled model
 comparison all four voices were run with the isolated Piper 1.9.0 engine. The
 baseline therefore represents the installed AD-project reference voice, not an
@@ -55,38 +57,80 @@ selected.
 - Four-voice smoke: 4/4 successful syntheses of the original smoke sentence.
 - Frozen full corpus: 16 texts, three takes for each of four repeated IDs,
   24 attempts per voice, 96 total. Result: 96/96 successful, zero failed rows.
-- Cold-process timing includes startup and model loading. Median first-take
-  RTF and target-window overruns across all takes:
+- Cold-process timing includes startup and model loading. Overruns are shown
+  for all takes and first takes separately; median RTF uses first takes only:
 
-| Voice | Successful | Overruns | Median cold RTF (first take) |
-|---|---:|---:|---:|
-| Thorsten High baseline | 24/24 | 3/24 | 0.383 |
-| Thorsten CC0 | 24/24 | 3/24 | 0.239 |
-| Kerstin Medium | 24/24 | 6/24 | 0.163 |
-| Thorsten Medium | 24/24 | 4/24 | 0.190 |
+| Voice | Successful | Overruns, all takes | Overruns, first takes | Median cold RTF (first take) |
+|---|---:|---:|---:|---:|
+| Thorsten High baseline | 24/24 | 3/24 | 1/16 | 0.383 |
+| Thorsten CC0 | 24/24 | 3/24 | 1/16 | 0.239 |
+| Kerstin Medium | 24/24 | 6/24 | 2/16 | 0.163 |
+| Thorsten Medium | 24/24 | 4/24 | 1/16 | 0.190 |
 
 These are timing and target-window measurements, not voice-quality rankings.
-GNU `time` maximum RSS is recorded per row; process-tree RSS and peak VRAM were
-not measured. No human ratings, manual listening study, ASR scoring, or
+Only ad01, ad06, ad09, and ad15 have repeated takes, so the 24-take counts
+weight those four texts three times. They are descriptive; first-take counts
+show the one-per-text view. Every voice's first-take overruns include ad06
+(numbers); Kerstin also overruns ad15 (time/date).
+
+Median GNU `time` maximum RSS across 24 takes, recomputed from `results.csv`, was 240.7 MiB (baseline),
+198.7 MiB (Thorsten CC0), 193.0 MiB (Kerstin Medium), and 191.0 MiB (Thorsten
+Medium). These are per-process maxima, not process-tree RSS; peak VRAM was not
+measured. An exploratory spectral-centroid calculation over the 16 first
+native takes (Welch estimate, Hann window, 1024-sample segments, 50% overlap;
+per-clip centroid `sum(f × power) / sum(power)`, then median) gave 301 Hz
+(baseline), 664 Hz (Thorsten CC0), 808 Hz (Kerstin), and 288 Hz (Thorsten
+Medium). This signal descriptor is not a psychoacoustic quality metric; it is
+included only as a check related to the reported brightness impression.
+
+No numerical listening ratings/MOS, complete listening study, ASR scoring, or
 population-level conclusion is included.
+
+## Human listening note
+
+On 2026-12-12 the project lead [reported](https://github.com/Owli-AI/tts-test/pull/2#issuecomment-7655649467) a qualitative listening impression
+(n=1, no numerical MOS, incomplete clip coverage). Differences among Piper
+voices seemed small. Thorsten CC0 sounded brighter than baseline/Medium; the
+suggestion that it resembled a higher sample rate is unverified, and every
+listening copy is 24 kHz. All voices showed weaknesses with times, dates, and
+foreign names such as François. Prosody varied but remained acceptable to the
+listener. Kerstin was described as a pleasant, usable female alternative.
+Compared with modern high-end TTS, the Piper voices were judged lower in
+quality but pleasant and broadly usable, with foreign-word pronunciation
+limits.
+
+The project lead's interpretation was that no quality leap within Piper has
+been shown; Thorsten CC0 is the preferred male candidate for its clearer
+documented rights basis and timing, Kerstin remains the female candidate, and
+the baseline is a reference only. This is not a professional AD-quality
+approval and says nothing about Qwen.
+
+The [review-bundle audit](https://github.com/Owli-AI/tts-test/pull/2#issuecomment-7655942988) found a blind-ID defect in the original review bundle: same-seed PRNG streams caused
+ordinal clip-ID ranges to correspond to voice groups. This note therefore
+remains an exploratory, non-blinded impression; no claim is made that the
+listener identified the mapping. The replacement bundle below reuses the same
+native takes with corrected independent ID assignment. The original note was
+not rescored or rewritten.
 
 ## Listening interface and review ZIP
 
-The generated blind page shows the original prompt text, neutral clip IDs,
-native browser audio controls, five unrated scales, notes, and optional
-preference. It does not show voice IDs. Chromium loaded the local page and
-started muted automation playback of the first WAV (media readyState 4;
-1.37 s). The export handler produced 96 CSV rows; a test rating, preference,
-and a formula-like note survived correctly, with spreadsheet formula escaping
-applied. QA values were entered only in a separate test copy; the bundled page
-remains unrated. This checks browser decoding, playback and export paths; it is
-not a human listening acceptance.
+The replacement blind page shows the original prompt text, non-ordinal opaque
+clip IDs, neutral labels, native browser audio controls, five unrated scales,
+notes, and optional preference. It does not show voice IDs. Chromium loaded
+the local page and started muted automation playback of the first WAV (media
+readyState 4; 1.37 s). The export handler produced 96 CSV rows; a test rating,
+preference, and a formula-like note survived correctly, with spreadsheet
+formula escaping applied. QA values were entered only in a separate test copy;
+the replacement page remains unrated. Blind-ID assignment and presentation
+order now use separate domain-derived PRNG streams; the manifest records the
+algorithm and code revision. This checks browser decoding, playback and export
+paths; it is not a human listening acceptance.
 
 The bundle contains 96 native WAVs, 96 separate 24 kHz listening copies,
 ratings HTML/CSV inputs, the hidden mapping key outside the blind folder,
 results, corpus, manifest, candidate/license register, and package freeze.
-`zipfile.testzip()` passed. The local archive SHA-256 is
-`1823fd7cba4688433f6b42f7861f540b4f28e25b4f3960e5e27c90c0398ee238`.
+`zipfile.testzip()` passed. The replacement local archive's SHA-256 is
+recorded after regeneration.
 The bundle remains local and includes the restricted baseline audio for
 internal evaluation only.
 
@@ -97,7 +141,15 @@ the existing guarded launcher. One German smoke sentence, seed 42, fixed
 VoiceDesign instruction, and `max-new=256` completed on CPU: 6.163 s process
 wall time including model load, 2.8 s audio, end-to-end RTF 2.2011; engine RTF
 1.3745. No build, download, package install, service change, or repeat occurred.
-The model pin was `Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign@b7ee2e8c7459c3bea99da23e3d178125a7d1713c`; Talker and tokenizer SHA-256 values were
+The upstream safetensors model reference is
+[`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign),
+whose model page declares Apache-2.0. This run did not load that repository's
+safetensors. The actual converted GGUF artifact source was
+[`Serveurperso/Qwen3-TTS-GGUF@b7ee2e8c7459c3bea99da23e3d178125a7d1713c`](https://huggingface.co/Serveurperso/Qwen3-TTS-GGUF/tree/b7ee2e8c7459c3bea99da23e3d178125a7d1713c),
+whose pinned model card also declares Apache-2.0. These are Q8_0 VoiceDesign
+Talker and 12 Hz tokenizer/codec artifacts. The M1 inventory did not establish
+the exact source-model commit used to produce this conversion, so the two
+repositories and revisions are recorded separately. Their SHA-256 values were
 `575610ab1ddcca4dca6bd9a64bcd859d93bbad8764f9cab24e1dbc0c51f62276` and
 `1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94`. The
 existing qwentts.cpp and GGML commits were

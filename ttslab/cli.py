@@ -260,11 +260,24 @@ def run(config_path, corpus_path, out):
 
 def blind_order(rows, seed):
     ok = [r for r in rows if r["status"] == "ok"]
-    rng = random.Random(seed)
-    ids = [f"clip{i:04d}" for i in range(1, len(ok) + 1)]
-    rng.shuffle(ids)
-    pairs = list(zip(ids, ok))
-    rng.shuffle(pairs)
+    def domain_rng(domain):
+        material = f"owli-tts-blind-v2\0{domain}\0{seed}".encode("utf-8")
+        derived_seed = int.from_bytes(hashlib.sha256(material).digest(), "big")
+        return random.Random(derived_seed)
+
+    assignment_rng = domain_rng("row-assignment")
+    id_rng = domain_rng("opaque-clip-ids")
+    order_rng = domain_rng("presentation-order")
+    assignment_rows = list(ok)
+    assignment_rng.shuffle(assignment_rows)
+    ids, seen_ids = [], set()
+    while len(ids) < len(assignment_rows):
+        clip = f"clip_{id_rng.getrandbits(48):012x}"
+        if clip not in seen_ids:
+            ids.append(clip)
+            seen_ids.add(clip)
+    pairs = list(zip(ids, assignment_rows))
+    order_rng.shuffle(pairs)
     # Group comparable texts; randomize clip order within each text.
     return sorted(pairs, key=lambda p: p[1]["item"])
 
@@ -353,6 +366,12 @@ def blind(out, seed):
     folder = out / f"blind-{seed}"
     folder.mkdir(exist_ok=False)
     (folder / "audio").mkdir()
+    manifest["blind_generation"] = {
+        "algorithm": "domain-separated-opaque-ids-v2",
+        "code_revision": code_revision(),
+        "seed": seed,
+    }
+    write_json(out / "manifest.json", manifest)
     mapping, entries, measurements = [], [], []
     for clip, row in order:
         source = out / "native" / f'{validate_id(row["voice"])}__{validate_id(row["item"])}__{row["take"]:02d}.wav'
@@ -363,7 +382,10 @@ def blind(out, seed):
         mapping.append({"clip": clip, "voice": row["voice"], "item": row["item"], "take": row["take"]})
         entries.append((clip, row["item"], prompts[row["item"]]))
     (folder / "index.html").write_text(html_page(entries), encoding="utf-8")
-    write_json(out / f"blind-key-{seed}.json", {"schema_version": 1, "seed": seed, "mapping": mapping})
+    write_json(out / f"blind-key-{seed}.json", {
+        "schema_version": 1, "seed": seed,
+        "algorithm": "domain-separated-opaque-ids-v2", "mapping": mapping,
+    })
     write_json(out / f"blind-loudness-{seed}.json", {"schema_version": 1, "clips": measurements})
     print(folder / "index.html")
 
