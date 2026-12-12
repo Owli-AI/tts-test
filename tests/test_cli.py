@@ -39,7 +39,7 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(rows), 3)
         self.assertTrue(all(r["duration_ms"] == 1000 and r["overrun_ms"] == 500 for r in rows))
-        self.assertTrue(all(r["rtf"] > 0 and r["peak_rss_mb"] is None for r in rows))
+        self.assertTrue(all(r["rtf"] > 0 and (r["peak_rss_mb"] is None or r["peak_rss_mb"] > 0) for r in rows))
         self.assertTrue(cli.load(out / "manifest.json")["complete"])
         cli.bundle(out)
         with zipfile.ZipFile(out / "review.zip") as z:
@@ -77,6 +77,11 @@ class PilotTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cli.validate_config(self.config)
 
+    def test_clear_license_requires_evidence(self):
+        self.voice["license_status"] = "clear"
+        with self.assertRaises(ValueError):
+            cli.validate_config(self.config)
+
     def test_plan_reproducibility(self):
         self.assertEqual(cli.plan(self.corpus, [self.voice], 42), cli.plan(self.corpus, [self.voice], 42))
 
@@ -93,8 +98,13 @@ class PilotTests(unittest.TestCase):
         page = (out / "blind-42/index.html").read_text()
         self.assertNotIn("mock__", page)
         self.assertEqual(len(list((out / "blind-42/audio").glob("*.wav"))), 3)
+        metrics = cli.load(out / "blind-loudness-42.json")["clips"]
+        self.assertEqual(len(metrics), 3)
+        self.assertTrue(all(m["after_lufs"] is not None for m in metrics))
         cli.bundle(out)
         with zipfile.ZipFile(out / "review.zip") as z:
+            self.assertIn("blind-loudness-42.json", z.namelist())
+            self.assertNotIn("local-config.json", z.namelist())
             self.assertIn("blind-key-42.json", z.namelist())
             self.assertIn("blind-42/index.html", z.namelist())
             self.assertIsNone(z.testzip())

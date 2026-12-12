@@ -26,7 +26,17 @@
       ],
       "parameters": {},
       "inference_seed": null,
-      "license_status": "unverified"
+      "license_status": "unverified",
+      "license_evidence": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "checked_date": null,
+        "sources": []
+      }
     },
     {
       "id": "piper_medium",
@@ -50,7 +60,17 @@
       ],
       "parameters": {},
       "inference_seed": null,
-      "license_status": "unverified"
+      "license_status": "unverified",
+      "license_evidence": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "checked_date": null,
+        "sources": []
+      }
     },
     {
       "id": "piper_cc0",
@@ -74,7 +94,17 @@
       ],
       "parameters": {},
       "inference_seed": null,
-      "license_status": "unverified"
+      "license_status": "unverified",
+      "license_evidence": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "checked_date": null,
+        "sources": []
+      }
     },
     {
       "id": "piper_kerstin",
@@ -98,7 +128,17 @@
       ],
       "parameters": {},
       "inference_seed": null,
-      "license_status": "unverified"
+      "license_status": "unverified",
+      "license_evidence": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "checked_date": null,
+        "sources": []
+      }
     }
   ]
 }

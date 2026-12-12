@@ -5,6 +5,8 @@ import hashlib
 import html
 import json
 import math
+import os
+import signal
 import random
 import re
 import shutil
@@ -77,6 +79,14 @@ def validate_config(config):
         ids.add(name)
         if voice["license_status"] not in LICENSE_STATES:
             raise ValueError("Invalid license status")
+        if voice["license_status"] == "clear":
+            evidence = voice.get("license_evidence")
+            required = ("software", "weights", "training_data", "reference_voice",
+                        "output_rights", "attribution", "checked_date", "sources")
+            if not isinstance(evidence, dict) or any(not evidence.get(k) for k in required):
+                raise ValueError("Clear status requires documented license evidence")
+            if not isinstance(evidence["sources"], list) or not evidence["sources"]:
+                raise ValueError("License evidence needs source URLs")
         cmd = voice["command"]
         if not isinstance(cmd, list) or not all(isinstance(x, str) for x in cmd):
             raise ValueError("Command must be an argv list")
@@ -133,6 +143,7 @@ def provenance(voice):
     return {"id": voice["id"], "engine": voice["engine"], "engine_version": voice["engine_version"],
             "revision": voice["revision"], "model_files": files, "parameters": voice.get("parameters", {}),
             "inference_seed": voice.get("inference_seed"), "license_status": voice["license_status"],
+            "license_evidence": voice.get("license_evidence"),
             "preflight_error": error}
 
 
@@ -146,11 +157,25 @@ def synthesize(voice, item, take, out, timeout, preflight_error=None):
         row["reason"] = preflight_error
         return row
     args = [str(input_file) if x == "{input}" else str(target) if x == "{output}" else x for x in voice["command"]]
+    rss_file = out / "logs" / (stem + ".rss")
+    if Path("/usr/bin/time").is_file():
+        args = ["/usr/bin/time", "-f", "%M", "-o", str(rss_file), "--"] + args
     started = time.monotonic()
     try:
         with (out / "logs" / (stem + ".log")).open("wb") as log:
-            subprocess.run(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                           cwd=out, timeout=timeout, check=True)
+            with subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                  cwd=out, start_new_session=True) as process:
+                try:
+                    code = process.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    process.wait()
+                    raise
+                if code:
+                    raise subprocess.CalledProcessError(code, args)
         elapsed = time.monotonic() - started
         duration = wav_duration_ms(target)
         row.update(status="ok", audio=str(target.relative_to(out)), duration_ms=duration,
@@ -164,6 +189,13 @@ def synthesize(voice, item, take, out, timeout, preflight_error=None):
         row["reason"] = "missing_or_invalid_wav_or_io"
     if row["status"] != "ok":
         row["elapsed_s"] = time.monotonic() - started
+    if row["status"] == "ok" and rss_file.is_file():
+        try:
+            rss = int(rss_file.read_text().strip())
+            if rss > 0:
+                row["peak_rss_mb"] = rss / 1024
+        except (OSError, ValueError):
+            pass
     return row
 
 
@@ -200,6 +232,7 @@ def run(config_path, corpus_path, out):
     for folder in ("native", "inputs", "logs"):
         (out / folder).mkdir()
     shutil.copyfile(corpus_path, out / "corpus.json")
+    shutil.copyfile(config_path, out / "local-config.json")  # local only; excluded from ZIP
     shutil.copyfile(ROOT / "data/candidates.json", out / "candidates.json")
     for item in corpus["items"]:
         (out / "inputs" / (item["id"] + ".txt")).write_text(item["text"], encoding="utf-8")
@@ -209,7 +242,8 @@ def run(config_path, corpus_path, out):
         "corpus_sha256": sha(corpus_path), "config_sha256": sha(config_path),
         "execution_seed": config["execution_seed"], "timeout_s": config["timeout_s"],
         "hardware": config.get("hardware"), "voices": list(voices.values()),
-        "timing": "cold_process_wall", "expected_attempts": len(tasks), "complete": False})
+        "timing": "cold_process_wall", "peak_rss_unit": "MiB (GNU time max RSS, not process-tree sum)",
+        "expected_attempts": len(tasks), "complete": False})
     rows = []
     for voice, item, take in tasks:
         rows.append(synthesize(voice, item, take, out, config["timeout_s"], voices[voice["id"]]["preflight_error"]))
@@ -232,13 +266,38 @@ def blind_order(rows, seed):
     return sorted(pairs, key=lambda p: p[1]["item"])
 
 
+def loudness(path):
+    result = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-i", str(path),
+        "-af", "aformat=channel_layouts=mono,loudnorm=I=-23:TP=-1:LRA=7:print_format=json",
+        "-f", "null", "-"], text=True, capture_output=True, check=True, timeout=60)
+    match = re.findall(r'\{\s*"input_i".*?\}', result.stderr, re.S)
+    if not match:
+        raise ValueError("Missing loudness measurement")
+    data = json.loads(match[-1])
+    def finite(key):
+        value = float(data[key])
+        return value if math.isfinite(value) else None
+    return {key: finite(key) for key in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")}
+
+
 def listening_copy(source, target):
-    # No time stretch or denoising; one-pass loudnorm is provisional.
+    # Prefer constant gain when feasible, with peak headroom. No compression,
+    # stretching or denoising; short/silent clips can be unmeasurable.
+    before = loudness(source)
+    if before["input_i"] is None or before["input_tp"] is None:
+        gain = 0.0
+        status = "unmeasurable"
+    else:
+        gain = min(-23 - before["input_i"], -1.5 - before["input_tp"])
+        status = "peak_limited" if gain < -23 - before["input_i"] else "gain_adjusted"
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-n", "-i", str(source),
-                    "-af", "loudnorm=I=-23:TP=-1:LRA=7", "-ar", "24000", "-ac", "1",
+                    "-af", f"aformat=channel_layouts=mono,volume={gain:.6f}dB", "-ar", "24000", "-ac", "1",
                     "-c:a", "pcm_s16le", "-map_metadata", "-1", str(target)],
                    check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     wav_duration_ms(target)
+    after = loudness(target)
+    return {"status": status, "gain_db": gain, "before_lufs": before["input_i"],
+            "after_lufs": after["input_i"], "after_dbtp": after["input_tp"]}
 
 
 def html_page(entries):
@@ -288,16 +347,18 @@ def blind(out, seed):
     folder = out / f"blind-{seed}"
     folder.mkdir(exist_ok=False)
     (folder / "audio").mkdir()
-    mapping, entries = [], []
+    mapping, entries, measurements = [], [], []
     for clip, row in order:
         source = out / "native" / f'{validate_id(row["voice"])}__{validate_id(row["item"])}__{row["take"]:02d}.wav'
         if sha(source) != row["audio_sha256"]:
             raise ValueError("Audio integrity mismatch")
-        listening_copy(source, folder / "audio" / (clip + ".wav"))
+        measured = listening_copy(source, folder / "audio" / (clip + ".wav"))
+        measurements.append({"clip": clip, **measured})
         mapping.append({"clip": clip, "voice": row["voice"], "item": row["item"], "take": row["take"]})
         entries.append((clip, row["item"]))
     (folder / "index.html").write_text(html_page(entries), encoding="utf-8")
     write_json(out / f"blind-key-{seed}.json", {"schema_version": 1, "seed": seed, "mapping": mapping})
+    write_json(out / f"blind-loudness-{seed}.json", {"schema_version": 1, "clips": measurements})
     print(folder / "index.html")
 
 
@@ -307,12 +368,18 @@ def bundle(out):
         raise ValueError("Run incomplete")
     fixed = ["manifest.json", "results.json", "results.csv", "summary.md", "corpus.json", "candidates.json"]
     files = [out / name for name in fixed]
-    files += sorted((out / "native").glob("*.wav"))
+    for row in load(out / "results.json")["rows"]:
+        if row["status"] == "ok":
+            file = out / "native" / f'{validate_id(row["voice"])}__{validate_id(row["item"])}__{row["take"]:02d}.wav'
+            if sha(file) != row["audio_sha256"]:
+                raise ValueError("Audio integrity mismatch")
+            files.append(file)
     for key in sorted(out.glob("blind-key-*.json")):
         files.append(key)
         data = load(key)
         folder = out / f'blind-{int(data["seed"])}'
         files.append(folder / "index.html")
+        files.append(out / f'blind-loudness-{int(data["seed"])}.json')
         for entry in data["mapping"]:
             files.append(folder / "audio" / (validate_id(entry["clip"]) + ".wav"))
     for f in files:
