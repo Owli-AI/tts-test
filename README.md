@@ -2,11 +2,12 @@
 
 Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Audiodeskription (AD).
 
-**Status:** T0/T1 – Pilot. Keine echte Synthese oder Lizenzfreigabe durch die WebChat-Vorbereitung. [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis lokaler Ausführung und Review offen.
+**Status:** T0/T1 – Pilot. Drei öffentliche Piper-Modelle im GitHub-hosted Smoke-Test erfolgreich synthetisiert; noch kein lokaler AD-Hörvergleich oder Lizenzfreigabe. [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis lokaler Ausführung und Review offen.
 
 ## Einstieg
 - [AGENTS.md](AGENTS.md): Arbeitsregeln.
 - [Versuchsprotokoll](docs/PROTOCOL.md): Forschungsfragen, Korpus, Messung, Hörtest.
+- [T0 CI-Testnachweise](docs/experiments/T0_HOSTED_SMOKE.md): echte Integration und synthetische Tests.
 - [Piper-Setup und Smoke-Test](docs/PIPER_SETUP.md): isolierte Installation und drei öffentliche Modelle.
 - [Lokaler Arbeitsauftrag](docs/LOCAL_HANDOFF.md): Installation und Versuchsablauf.
 - [Kandidaten und Lizenzregister](data/candidates.json): Recherchehypothesen, keine Freigaben.
