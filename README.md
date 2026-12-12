@@ -7,6 +7,7 @@ Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Aud
 ## Einstieg
 - [AGENTS.md](AGENTS.md): Arbeitsregeln.
 - [Versuchsprotokoll](docs/PROTOCOL.md): Forschungsfragen, Korpus, Messung, Hörtest.
+- [Piper-Setup und Smoke-Test](docs/PIPER_SETUP.md): isolierte Installation und drei öffentliche Modelle.
 - [Lokaler Arbeitsauftrag](docs/LOCAL_HANDOFF.md): Installation und Versuchsablauf.
 - [Kandidaten und Lizenzregister](data/candidates.json): Recherchehypothesen, keine Freigaben.
 - [Korpus](data/corpus.json): 16 eigene AD-Texte; keine Filmmedien.

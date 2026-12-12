@@ -1,0 +1,40 @@
+name: Public Piper integration smoke
+on:
+  push:
+    branches: ["feat/issue-1-tts-lab", main]
+    paths:
+      - "tools/piper_prepare.py"
+      - "requirements/piper.txt"
+      - "data/smoke.json"
+      - ".github/workflows/piper-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install isolated Piper
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tts-venv"
+          "$RUNNER_TEMP/tts-venv/bin/python" -m pip install -r requirements/piper.txt
+      - name: Resolve and download public models
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"
+        run: |
+          "$RUNNER_TEMP/tts-venv/bin/python" tools/piper_prepare.py --out "$RUNNER_TEMP/tts-models" --hardware "GitHub-hosted Ubuntu 24.04"
+      - name: Run three short CPU syntheses
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          "$RUNNER_TEMP/tts-venv/bin/python" -m ttslab run --config "$RUNNER_TEMP/tts-models/config.local.json" --corpus data/smoke.json --out "$RUNNER_TEMP/tts-smoke"
+      - name: Print non-audio integration summary
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/tts-smoke/summary.md"; then
+            cat "$RUNNER_TEMP/tts-smoke/summary.md"
+          fi

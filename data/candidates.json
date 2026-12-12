@@ -18,7 +18,8 @@
         "checked_date": null,
         "evidence": [],
         "status": "unverified"
-      }
+      },
+      "research_note": "Piper documents Thorsten High as Lessac-derived. Actual deployed model identity not established. Internal comparison only."
     },
     {
       "id": "piper_medium",
@@ -36,7 +37,8 @@
         "checked_date": null,
         "evidence": [],
         "status": "unverified"
-      }
+      },
+      "research_note": "Official card: CC0 target and RDH CC0 base; requires Piper >=1.5; verify exact weights."
     },
     {
       "id": "piper_cc0",
@@ -54,7 +56,8 @@
         "checked_date": null,
         "evidence": [],
         "status": "unverified"
-      }
+      },
+      "research_note": "Author explicitly releases weights as CC0, documents CC0-only chain and permits commercial use without attribution."
     },
     {
       "id": "piper_kerstin",
@@ -72,7 +75,8 @@
         "checked_date": null,
         "evidence": [],
         "status": "unverified"
-      }
+      },
+      "research_note": "Official list: CC0 target plus CC BY 4.0 Hi-Fi TTS base; attribution required. Verify model card."
     },
     {
       "id": "kokoro_thorsten",
@@ -182,5 +186,12 @@
         "status": "unverified"
       }
     }
+  ],
+  "research_checked_date": "2026-12-12",
+  "research_sources": [
+    "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md",
+    "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+    "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0",
+    "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD"
   ]
 }
