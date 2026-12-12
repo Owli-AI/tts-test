@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "notice": "T1 Piper sources and dataset chains checked on 2026-12-12; see each evidence list. Dataset provenance is not an independent license grant for weights or generated audio. No audio publication is authorized.",
+  "candidates": [
+    {
+      "id": "piper_baseline",
+      "name": "Piper Thorsten bisher",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high",
+      "phase": "T1",
+      "license": {
+        "software": "Piper runtime is GPL-3.0-or-later; the experiment uses the isolated piper-tts package.",
+        "weights": "Existing Thorsten High copy identified by local SHA-256; upstream commit is unresolved. Piper does not grant model-weight rights.",
+        "training_data": "Thorsten recordings are marked CC0 in the voice card, but this High model is fine-tuned from Lessac High; the upstream licensing guide says Lessac terms limit use to research/exploration.",
+        "reference_voice": "Thorsten dataset; no additional speaker-consent or model-specific grant independently verified.",
+        "output_rights": "Unclear/restricted due to Lessac ancestry; local internal comparison only; do not publish audio.",
+        "attribution": "No publication permitted on current evidence.",
+        "revision": "unresolved local installed copy; model SHA-256 is recorded in the local run manifest",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://github.com/Owli-AI/owli-audio-description/blob/main/docs/experiments/M1_SERVER_INVENTORY.md",
+          "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high",
+          "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md"
+        ],
+        "status": "restricted"
+      },
+      "research_note": "Actual M1 AD-project fallback identified as de_DE-thorsten-high. Local ONNX and sidecar hashes are recorded in the private run manifest; the upstream revision remains unresolved. The High model is used only as a local internal baseline because of its Lessac ancestry."
+    },
+    {
+      "id": "piper_medium",
+      "name": "Piper Thorsten Medium neu",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium",
+      "phase": "T1",
+      "license": {
+        "software": "Piper runtime is GPL-3.0-or-later; piper-tts 1.9.0 is installed only in the isolated test environment.",
+        "weights": "The piper-voices repository is MIT, but Piper states it grants no voice-model license; no separate weight grant was found.",
+        "training_data": "Thorsten target dataset CC0; fine-tuned from RDH, whose base recordings are CC0.",
+        "reference_voice": "Thorsten dataset and RDH base; both cards identify CC0 recordings.",
+        "output_rights": "Dataset chain permits commercial use per Piper's guide, but generated-output and model-weight rights are not expressly granted by Piper; local evaluation only pending review.",
+        "attribution": "No dataset attribution required by the CC0 chain; output publication remains unapproved.",
+        "revision": "rhasspy/piper-voices@5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://huggingface.co/rhasspy/piper-voices/blob/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/thorsten/medium/MODEL_CARD",
+          "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+          "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "Pinned and verified Piper Thorsten Medium; model card requires Piper >=1.5. Dataset chain is CC0, but the voice-card data license is not treated as an independent weights/output license."
+    },
+    {
+      "id": "piper_cc0",
+      "name": "Piper Thorsten CC0",
+      "source": "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0",
+      "phase": "T1",
+      "license": {
+        "software": "Piper runtime is GPL-3.0-or-later; piper-tts 1.9.0 is installed only in the isolated test environment.",
+        "weights": "The author explicitly releases the model, configuration, checkpoints, and samples under CC0 1.0.",
+        "training_data": "Thorsten-Voice 2022.10 recordings and the documented Piper-Base ancestry use the author's CC0-only recordings.",
+        "reference_voice": "Thorsten Müller / Thorsten-Voice recordings; the model author documents their CC0 release.",
+        "output_rights": "The author permits use for any purpose, including commercial use; generated audio is not separately licensed. No audio is published by this experiment.",
+        "attribution": "Not required by the model card; credit Thorsten Müller / Thorsten-Voice if practical.",
+        "revision": "Thorsten-Voice/Piper-Thorsten-CC0@9beb8542b91ec176ad58adbf9f6085f96b6caa17",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17",
+          "https://huggingface.co/datasets/Thorsten-Voice/TV-44kHz-Full"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "Author explicitly releases weights as CC0, documents CC0-only chain and permits commercial use without attribution."
+    },
+    {
+      "id": "piper_kerstin",
+      "name": "Piper Kerstin Medium",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium",
+      "phase": "T1",
+      "license": {
+        "software": "Piper runtime is GPL-3.0-or-later; piper-tts 1.9.0 is installed only in the isolated test environment.",
+        "weights": "The Piper project grants no model-weight license; no separate weight grant was found.",
+        "training_data": "Kerstin target recordings CC0; fine-tuned from Hi-Fi TTS reader 92, licensed CC BY 4.0.",
+        "reference_voice": "Kerstin recordings plus Hi-Fi TTS reader 92 base; the Hi-Fi TTS base requires attribution.",
+        "output_rights": "The full data chain permits commercial use under Piper's guide, but weight/output rights are not expressly settled by Piper; local evaluation only pending review.",
+        "attribution": "Credit the Hi-Fi TTS dataset (OpenSLR 109) and the model card's named source before any authorized distribution.",
+        "revision": "rhasspy/piper-voices@5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7",
+        "checked_date": "2026-12-12",
+        "evidence": [
+          "https://huggingface.co/rhasspy/piper-voices/blob/5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7/de/de_DE/kerstin/medium/MODEL_CARD",
+          "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md",
+          "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+          "https://www.openslr.org/109/"
+        ],
+        "status": "unclear"
+      },
+      "research_note": "Pinned model and verified dataset chain. CC BY 4.0 attribution applies to the Hi-Fi TTS base; weight/output publication rights remain unresolved."
+    },
+    {
+      "id": "kokoro_thorsten",
+      "name": "Kokoro Thorsten",
+      "source": "https://huggingface.co/Thorsten-Voice/Kokoro",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "kokoro_victoria",
+      "name": "Kokoro Victoria",
+      "source": "https://huggingface.co/kikiri-tts/kikiri-german-victoria",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "pocket_de",
+      "name": "Pocket TTS Deutsch",
+      "source": "https://github.com/kyutai-labs/pocket-tts",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "qwen_design",
+      "name": "Qwen3-TTS VoiceDesign",
+      "source": "https://github.com/QwenLM/Qwen3-TTS",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "cosy_thorsten",
+      "name": "CosyVoice3 Thorsten",
+      "source": "https://huggingface.co/Thorsten-Voice/CosyVoice3",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "voxcpm",
+      "name": "VoxCPM2",
+      "source": "https://huggingface.co/openbmb/VoxCPM2",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    }
+  ],
+  "research_checked_date": "2026-12-12",
+  "research_sources": [
+    "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md",
+    "https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/LICENSING.md",
+    "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0",
+    "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD"
+  ]
+}

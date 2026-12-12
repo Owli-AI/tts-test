@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "repeat_ids": [],
+  "repeat_count": 1,
+  "items": [
+    {
+      "id": "smoke01",
+      "text": "Ein Mädchen öffnet die Tür und blickt zurück.",
+      "target_ms": 4000,
+      "category": "smoke"
+    }
+  ]
+}
