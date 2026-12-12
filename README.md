@@ -2,15 +2,16 @@
 
 Lokales Vergleichslabor für deutschsprachige TTS-Stimmen, insbesondere für Audiodeskription (AD).
 
-**Status:** T0/T1 – Pilot. Drei öffentliche Piper-Modelle im GitHub-hosted Smoke-Test erfolgreich synthetisiert; noch kein lokaler AD-Hörvergleich oder Lizenzfreigabe. [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis lokaler Ausführung und Review offen.
+**Status:** T0/T1 – lokaler Piper-Pilot durchgeführt. Die installierte Owli-AD-Referenz `de_DE-thorsten-high` und drei gepinnte neue Stimmen liefen in 96/96 Synthesen erfolgreich; Browser-Playback und CSV-Export sind geprüft. Menschliche Hörbewertungen und Freigabe zur Audioveröffentlichung stehen noch aus. Ergebnisse: [T1-Lokalbericht](docs/experiments/T1_LOCAL.md). [Issue #1](https://github.com/Owli-AI/tts-test/issues/1) bleibt bis unabhängigem Review und menschlicher Abnahme offen.
 
 ## Einstieg
 - [AGENTS.md](AGENTS.md): Arbeitsregeln.
 - [Versuchsprotokoll](docs/PROTOCOL.md): Forschungsfragen, Korpus, Messung, Hörtest.
 - [T0 CI-Testnachweise](docs/experiments/T0_HOSTED_SMOKE.md): echte Integration und synthetische Tests.
+- [T1 lokale Testnachweise](docs/experiments/T1_LOCAL.md): Baseline, Lizenzen, Vollreihe und Reviewpaket.
 - [Piper-Setup und Smoke-Test](docs/PIPER_SETUP.md): isolierte Installation und drei öffentliche Modelle.
 - [Lokaler Arbeitsauftrag](docs/LOCAL_HANDOFF.md): Installation und Versuchsablauf.
-- [Kandidaten und Lizenzregister](data/candidates.json): Recherchehypothesen, keine Freigaben.
+- [Kandidaten und Lizenzregister](data/candidates.json): Quellen, Dataset-Abstammung und offene Rechtefragen.
 - [Korpus](data/corpus.json): 16 eigene AD-Texte; keine Filmmedien.
 
 ## Ausführung
