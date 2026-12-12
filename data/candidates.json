@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "notice": "Unverified candidate leads; verify upstream revision and rights locally. No publication authorization.",
+  "candidates": [
+    {
+      "id": "piper_baseline",
+      "name": "Piper Thorsten bisher",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high",
+      "phase": "T1",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "piper_medium",
+      "name": "Piper Thorsten Medium neu",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium",
+      "phase": "T1",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "piper_cc0",
+      "name": "Piper Thorsten CC0",
+      "source": "https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0",
+      "phase": "T1",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "piper_kerstin",
+      "name": "Piper Kerstin Medium",
+      "source": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium",
+      "phase": "T1",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "kokoro_thorsten",
+      "name": "Kokoro Thorsten",
+      "source": "https://huggingface.co/Thorsten-Voice/Kokoro",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "kokoro_victoria",
+      "name": "Kokoro Victoria",
+      "source": "https://huggingface.co/kikiri-tts/kikiri-german-victoria",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "pocket_de",
+      "name": "Pocket TTS Deutsch",
+      "source": "https://github.com/kyutai-labs/pocket-tts",
+      "phase": "T2",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "qwen_design",
+      "name": "Qwen3-TTS VoiceDesign",
+      "source": "https://github.com/QwenLM/Qwen3-TTS",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "cosy_thorsten",
+      "name": "CosyVoice3 Thorsten",
+      "source": "https://huggingface.co/Thorsten-Voice/CosyVoice3",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    },
+    {
+      "id": "voxcpm",
+      "name": "VoxCPM2",
+      "source": "https://huggingface.co/openbmb/VoxCPM2",
+      "phase": "T3",
+      "license": {
+        "software": null,
+        "weights": null,
+        "training_data": null,
+        "reference_voice": null,
+        "output_rights": null,
+        "attribution": null,
+        "revision": null,
+        "checked_date": null,
+        "evidence": [],
+        "status": "unverified"
+      }
+    }
+  ]
+}

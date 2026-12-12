@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "repeat_ids": [
+    "ad01",
+    "ad06",
+    "ad09",
+    "ad15"
+  ],
+  "repeat_count": 3,
+  "items": [
+    {
+      "id": "ad01",
+      "text": "Sie dreht sich um.",
+      "target_ms": 1800,
+      "category": "short"
+    },
+    {
+      "id": "ad02",
+      "text": "Ein Mädchen steht am Rande eines verschneiten Waldes.",
+      "target_ms": 4200,
+      "category": "neutral"
+    },
+    {
+      "id": "ad03",
+      "text": "Der Roboter stürzt zu Boden und zerfällt in mehrere Einzelteile.",
+      "target_ms": 4800,
+      "category": "action"
+    },
+    {
+      "id": "ad04",
+      "text": "Die Scheinwerferbeleuchtung erlischt.",
+      "target_ms": 2500,
+      "category": "compound"
+    },
+    {
+      "id": "ad05",
+      "text": "Auf dem Bildschirm erscheint der Schriftzug „Spring“.",
+      "target_ms": 3700,
+      "category": "foreign"
+    },
+    {
+      "id": "ad06",
+      "text": "Die Anzeige springt von 12,5 auf 23,8 Grad Celsius.",
+      "target_ms": 4800,
+      "category": "numbers"
+    },
+    {
+      "id": "ad07",
+      "text": "Er zögert, blickt zurück und öffnet langsam die Tür.",
+      "target_ms": 4200,
+      "category": "prosody"
+    },
+    {
+      "id": "ad08",
+      "text": "Miriam reicht François die Schlüssel.",
+      "target_ms": 2900,
+      "category": "names"
+    },
+    {
+      "id": "ad09",
+      "text": "Eine schmale Brücke führt über den Fluss. Dahinter stehen drei verlassene Häuser.",
+      "target_ms": 6500,
+      "category": "long"
+    },
+    {
+      "id": "ad10",
+      "text": "Ein rotes Licht blinkt. Dann wird es dunkel.",
+      "target_ms": 3400,
+      "category": "pause"
+    },
+    {
+      "id": "ad11",
+      "text": "Auf dem Display steht: GPS-Signal verloren.",
+      "target_ms": 3500,
+      "category": "abbreviation"
+    },
+    {
+      "id": "ad12",
+      "text": "Sie schiebt den Kinderwagen an der Straßenbahnhaltestelle vorbei.",
+      "target_ms": 4800,
+      "category": "compound"
+    },
+    {
+      "id": "ad13",
+      "text": "Zwei Männer ziehen das Seil straff, während die Frau auf die Leiter steigt.",
+      "target_ms": 6000,
+      "category": "long"
+    },
+    {
+      "id": "ad14",
+      "text": "Er greift nach dem Glas, verfehlt es und zieht die Hand zurück.",
+      "target_ms": 4500,
+      "category": "action"
+    },
+    {
+      "id": "ad15",
+      "text": "Die Uhr zeigt 21:07 Uhr. Auf dem Kalender steht der 3. Mai.",
+      "target_ms": 5500,
+      "category": "numbers"
+    },
+    {
+      "id": "ad16",
+      "text": "Schneeflocken bleiben auf ihren dunklen Haaren liegen.",
+      "target_ms": 3800,
+      "category": "neutral"
+    }
+  ]
+}

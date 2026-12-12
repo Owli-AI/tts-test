@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "execution_seed": 42,
+  "timeout_s": 180,
+  "hardware": "REPLACE with non-identifying hardware description",
+  "voices": [
+    {
+      "id": "piper_baseline",
+      "engine": "piper",
+      "engine_version": "REPLACE",
+      "revision": "REPLACE",
+      "command": [
+        "/absolute/isolated/bin/piper",
+        "-m",
+        "/absolute/models/piper_baseline.onnx",
+        "-c",
+        "/absolute/models/piper_baseline.onnx.json",
+        "-i",
+        "{input}",
+        "-f",
+        "{output}"
+      ],
+      "model_files": [
+        "/absolute/models/piper_baseline.onnx",
+        "/absolute/models/piper_baseline.onnx.json"
+      ],
+      "parameters": {},
+      "inference_seed": null,
+      "license_status": "unverified"
+    },
+    {
+      "id": "piper_medium",
+      "engine": "piper",
+      "engine_version": "REPLACE",
+      "revision": "REPLACE",
+      "command": [
+        "/absolute/isolated/bin/piper",
+        "-m",
+        "/absolute/models/piper_medium.onnx",
+        "-c",
+        "/absolute/models/piper_medium.onnx.json",
+        "-i",
+        "{input}",
+        "-f",
+        "{output}"
+      ],
+      "model_files": [
+        "/absolute/models/piper_medium.onnx",
+        "/absolute/models/piper_medium.onnx.json"
+      ],
+      "parameters": {},
+      "inference_seed": null,
+      "license_status": "unverified"
+    },
+    {
+      "id": "piper_cc0",
+      "engine": "piper",
+      "engine_version": "REPLACE",
+      "revision": "REPLACE",
+      "command": [
+        "/absolute/isolated/bin/piper",
+        "-m",
+        "/absolute/models/piper_cc0.onnx",
+        "-c",
+        "/absolute/models/piper_cc0.onnx.json",
+        "-i",
+        "{input}",
+        "-f",
+        "{output}"
+      ],
+      "model_files": [
+        "/absolute/models/piper_cc0.onnx",
+        "/absolute/models/piper_cc0.onnx.json"
+      ],
+      "parameters": {},
+      "inference_seed": null,
+      "license_status": "unverified"
+    },
+    {
+      "id": "piper_kerstin",
+      "engine": "piper",
+      "engine_version": "REPLACE",
+      "revision": "REPLACE",
+      "command": [
+        "/absolute/isolated/bin/piper",
+        "-m",
+        "/absolute/models/piper_kerstin.onnx",
+        "-c",
+        "/absolute/models/piper_kerstin.onnx.json",
+        "-i",
+        "{input}",
+        "-f",
+        "{output}"
+      ],
+      "model_files": [
+        "/absolute/models/piper_kerstin.onnx",
+        "/absolute/models/piper_kerstin.onnx.json"
+      ],
+      "parameters": {},
+      "inference_seed": null,
+      "license_status": "unverified"
+    }
+  ]
+}
