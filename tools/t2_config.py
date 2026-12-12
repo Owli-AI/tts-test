@@ -1,11 +1,14 @@
 """Build the external, pinned T2 run configuration from verified local assets."""
 import argparse
-import hashlib
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.t2_prepare import ARTIFACTS, CONFIGS, sha256
+
 PIPER = {
     "piper_cc0": {
         "revision": "9beb8542b91ec176ad58adbf9f6085f96b6caa17",
@@ -46,9 +49,44 @@ def environment_python(path):
     return str(Path(path).expanduser().absolute())
 
 
-def sha256(path):
-    with Path(path).open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+def verify_artifact_records(root, records, expected_hashes):
+    by_path = {record["path"]: record for record in records}
+    if len(by_path) != len(records):
+        raise ValueError("duplicate artifact path in provenance manifest")
+    for relative, expected in expected_hashes.items():
+        path = root / relative
+        record = by_path.get(relative)
+        if record is None or record.get("sha256") != expected or not path.is_file() \
+                or sha256(path) != expected:
+            raise ValueError(f"T2 artifact differs from its pinned provenance: {path}")
+    return by_path
+
+
+def verify_artifacts(root):
+    provenance_path = root / "provenance.json"
+    if not provenance_path.is_file():
+        raise ValueError("artifact provenance.json is missing; run tools/t2_prepare.py first")
+    records = json.loads(provenance_path.read_text(encoding="utf-8"))["artifacts"]
+    expected = {relative: digest for relative, _url, _size, digest, *_rest in ARTIFACTS}
+    by_path = verify_artifact_records(root, records, expected)
+    derived_expected = {
+        relative: (source_sha, model_relative)
+        for relative, _source_name, source_sha, model_relative in CONFIGS
+    }
+    tokenizer = (root / "pocket/shared/tokenizer.json").resolve()
+    for relative, (source_sha, model_relative) in derived_expected.items():
+        record = by_path.get(relative)
+        path = root / relative
+        content = path.read_text(encoding="utf-8") if path.is_file() else ""
+        model = (root / model_relative).resolve()
+        if (record is None or record.get("source_sha256") != source_sha or not path.is_file()
+                or record.get("sha256") != sha256(path)
+                or any(remote in content for remote in ("hf://", "https://", "http://"))
+                or content.count(f'weights_path: "{model}"') != 1
+                or content.count(f'weights_path_without_voice_cloning: "{model}"') != 1
+                or content.count(f'tokenizer_path: "{tokenizer}"') != 1):
+            raise ValueError(f"derived Pocket config is not the pinned, fully local form: {path}")
+    return by_path
 
 
 def piper_voice(identifier, root, python, candidate):
@@ -110,6 +148,7 @@ def pocket_voice(identifier, root, python, adapter, candidate, variant):
 
 
 def build(artifact_root, piper_root, env_pythons):
+    verify_artifacts(artifact_root)
     candidates = {c["id"]: c for c in json.loads((ROOT / "data/candidates.json").read_text(encoding="utf-8"))["candidates"]}
     adapter_k = ROOT / "tools/t2_kokoro_infer.py"
     adapter_p = ROOT / "tools/t2_pocket_infer.py"

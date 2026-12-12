@@ -14,7 +14,7 @@ python3.12 -m venv ~/tts-test-t2-pocket-venv
 ~/tts-test-t2-pocket-venv/bin/pip install -r requirements/t2-pocket.txt
 ```
 
-Beide Requirements pinnen PyTorch `2.9.1+cpu` und NumPy `2.5.5`; Kokoro und Misaki sind auf Git-Commits fixiert, Pocket TTS auf `4.0.1`. Die komplette Auflösung wird pro lokalem Lauf in `pip-freeze.txt` festgehalten. Kokoro nutzt das `espeakng-loader`-Rad in seiner venv; es ist keine Systeminstallation von eSpeak NG nötig.
+Beide Requirements pinnen PyTorch `2.9.1+cpu` und NumPy `2.5.5`; Kokoro und Misaki sind auf Git-Commits fixiert, Pocket TTS auf `4.0.1`. Die komplette Auflösung wird pro lokalem Lauf in `pip-freeze.txt` festgehalten. Kokoro nutzt `phonemizer-fork` (GPL-3.0-or-later) und das `espeakng-loader`-Rad in seiner venv; letzteres bringt eSpeak-NG-Bibliothek und -Daten isoliert mit, ohne Systeminstallation. Diese Softwarelizenzen bleiben getrennt von Modell-, Datensatz-, Sprecher- und Ausgaberechten.
 
 ## Modellartefakte
 

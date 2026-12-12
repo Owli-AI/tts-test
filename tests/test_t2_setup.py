@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import sys
 
-from tools.t2_config import environment_python
+from tools.t2_config import environment_python, verify_artifact_records
 from tools.t2_prepare import download, local_pocket_config
 
 
@@ -16,6 +16,18 @@ class T2SetupTests(unittest.TestCase):
             link.symlink_to(sys.executable)
             self.assertEqual(environment_python(link), str(link.absolute()))
             self.assertNotEqual(environment_python(link), sys.executable)
+
+    def test_artifact_provenance_rejects_modified_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifact = root / "model.safetensors"
+            artifact.write_bytes(b"verified weights")
+            digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            records = [{"path": "model.safetensors", "sha256": digest}]
+            verify_artifact_records(root, records, {"model.safetensors": digest})
+            artifact.write_bytes(b"changed weights")
+            with self.assertRaisesRegex(ValueError, "pinned provenance"):
+                verify_artifact_records(root, records, {"model.safetensors": digest})
 
     def test_pocket_config_rewrites_only_remote_weight_and_tokenizer_paths(self):
         source = (
